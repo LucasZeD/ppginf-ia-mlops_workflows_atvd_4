@@ -6,7 +6,7 @@ PUC Minas | Pós-graduação em Engenharia de Inteligência Artificial e MLOps |
 
 Um modelo apareceu hoje entre os mais baixados. Quando o repositório foi criado? Ele já havia aparecido antes? Houve uma revisão? O ModelRadar consulta os metadados públicos do Hugging Face, guarda observações diárias em SQLite e produz um relatório com rankings e links. Nenhum peso de modelo é transferido.
 
-[Relatório da atividade](ModelRadar.pdf) · [Resultados por categoria](resultados/) · [Requisitos e avaliação](docs/requisitos.md) · [Roteiro com marcações de tempo](divulgation/roteiro.md)
+[Relatório da atividade](ModelRadar.pdf) · [Resultados por categoria](resultados/) · [Requisitos e avaliação](docs/requisitos.md) · [Legendas do pitch](divulgation/ModelRadar.srt)
 
 ## O que acompanhar
 
@@ -23,7 +23,7 @@ A coleta diária e a prévia semanal funcionam sem credenciais de IA. Para ativa
 
 ## Pitch em vídeo
 
-[Abrir ou baixar o pitch de 6 min 12 s](divulgation/ModelRadar.mp4). Se o navegador do repositório não exibir o vídeo, selecionar **Download raw file** ou abrir `divulgation/ModelRadar.mp4` após clonar o projeto. O MP4 contém vídeo H.264 e áudio AAC. O acesso acompanha o do repositório. A narração é sintética em português, produzida localmente com Piper. A gravação do disparo real começa em **02:34**. O vídeo apresenta a primeira coleta com seis consultas. O [relatório](ModelRadar.pdf) analisa a versão atual, com 18 consultas, integração via MCP e boletim semanal.
+[Abrir ou baixar o pitch de 6 min 23 s](divulgation/ModelRadar.mp4). Se o navegador não exibir o vídeo, selecionar **Download raw file**. Para acompanhar com legendas, salvar o [arquivo SRT](divulgation/ModelRadar.srt) na mesma pasta do MP4. A demonstração no Prefect começa em **02:16**. A apresentação aborda as 18 consultas, a persistência, os testes de falhas, o MCP e o boletim semanal. A narração foi produzida localmente com Piper.
 
 ## Executar do zero
 
@@ -166,6 +166,6 @@ Se o deployment não aparecer, conferir `docker compose logs prefect-server runn
 
 ## Relatório e referências
 
-Para recompilar com TeX Live, entrar em [latex](latex/), executar `pdflatex main.tex` duas vezes e copiar `main.pdf` para a raiz como `ModelRadar.pdf`. A classe SBC 2025 do modelo REIC e as capturas acompanham o fonte.
+Para recompilar com TeX Live, entrar em [latex](latex/) e executar `latexmk -pdf main.tex`. O comando resolve as citações de [refs.bib](latex/refs.bib) com BibTeX e aplica o estilo `apalike-sol` do modelo REIC. Para compilar manualmente, executar `pdflatex main.tex`, depois `bibtex main` e mais duas vezes `pdflatex main.tex`. Após a conferência, copiar `main.pdf` para a raiz como `ModelRadar.pdf`.
 
 Consultar a [listagem de modelos do Hub](https://huggingface.co/docs/huggingface_hub/en/package_reference/hf_api#huggingface_hub.HfApi.list_models), o [catálogo de tarefas](https://huggingface.co/tasks), a [execução local do Prefect](https://docs.prefect.io/v3/how-to-guides/deployment_infra/run-flows-in-local-processes), o [Docker Compose](https://docs.docker.com/compose/) e o [UPSERT do SQLite](https://www.sqlite.org/lang_upsert.html).
