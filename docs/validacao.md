@@ -98,7 +98,7 @@ Referência do [Mailpit para autenticação e TLS](https://mailpit.axllent.org/d
 
 ## 4. Capturas complementares que dependem da conta
 
-As etapas abaixo só são necessárias para comprovar recebimento externo ou mostrar as interfaces gráficas. As páginas 6 e 7 do relatório apresentam as consultas via MCP e o teste de entrega local.
+As etapas abaixo só são necessárias para comprovar recebimento externo ou mostrar as interfaces gráficas. As páginas 7 e 8 do relatório apresentam as consultas via MCP e o teste de entrega local.
 
 ### Caixa de e-mail pessoal
 

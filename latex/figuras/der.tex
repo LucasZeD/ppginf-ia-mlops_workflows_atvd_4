@@ -1,0 +1,109 @@
+% Restringir a paleta e as famílias tipográficas à figura.
+\begingroup
+\newcommand{\fonteDiagrama}{\fontfamily{qhv}\fontseries{m}\selectfont}
+\renewcommand{\ttdefault}{lmtt}
+\definecolor{ink}{HTML}{17384D}
+\definecolor{muted}{HTML}{446076}
+\definecolor{silver}{HTML}{245877}
+\definecolor{gold}{HTML}{09665F}
+\definecolor{config}{HTML}{53537E}
+\definecolor{border}{HTML}{CBD9E1}
+\definecolor{pale}{HTML}{F4F8FA}
+
+% Desenhar uma linha por atributo e realçar as colunas da chave primária.
+\newcommand{\entidade}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \fill[#3] (0,0) rectangle (312,44);
+    \node[anchor=west,text=white,font=\fontsize{21bp}{24bp}\selectfont\ttfamily\bfseries] at (15,22) {#4};
+    \foreach \campo/\tipo/\chave [count=\idx from 0] in {#6}{
+      \pgfmathsetmacro{\topo}{44+\idx*#5}
+      \pgfmathsetmacro{\centro}{\topo+#5/2}
+      \ifx\chave\empty
+        \ifodd\idx\else\fill[pale] (0,\topo) rectangle ++(312,#5);\fi
+      \else
+        \fill[#3!8!white] (0,\topo) rectangle ++(312,#5);
+        \node[anchor=west,text=#3,font=\fontsize{13bp}{16bp}\selectfont\fonteDiagrama\bfseries] at (9,\centro) {\chave};
+      \fi
+      \node[anchor=west,text=ink,font=\fontsize{18bp}{21bp}\selectfont\ttfamily] at (61,\centro)
+        {\ifx\chave\empty\else\bfseries\fi\campo};
+      \node[anchor=east,text=muted,font=\fontsize{13bp}{16bp}\selectfont\fonteDiagrama\bfseries] at (302,\centro) {\tipo};
+      \draw[border,line width=1bp] (0,\topo) -- ++(0,#5) -- ++(312,0) -- ++(0,-#5);
+    }
+  \end{scope}%
+}
+\begin{tikzpicture}[x=1bp,y=-1bp,inner sep=0pt,outer sep=0pt]
+\fill[white] (21,17) rectangle (1199,935);
+\node[anchor=west,text=gold,font=\fontsize{17bp}{20bp}\selectfont\fonteDiagrama\bfseries] at (30,37) {ModelRadar};
+\node[anchor=west,text=muted,font=\fontsize{14bp}{17bp}\selectfont\fonteDiagrama\bfseries] at (148,37) {/   SQLITE};
+\node[anchor=west,text=ink,font=\fontsize{31bp}{34bp}\selectfont\fonteDiagrama\bfseries] at (30,79) {Diagrama entidade-relacionamento};
+\node[anchor=east,text=muted,font=\fontsize{16bp}{19bp}\selectfont\fonteDiagrama] at (1190,39) {3 bancos   /   6 tabelas   /   3 visões};
+\draw[silver,line width=2.2bp] (742,79) -- (785,79);
+\node[anchor=west,text=ink,font=\fontsize{15bp}{18bp}\selectfont\fonteDiagrama] at (794,79) {Chave estrangeira};
+\draw[gold,line width=2.2bp,dash pattern=on 6bp off 4bp] (948,79) -- (991,79);
+\node[anchor=west,text=ink,font=\fontsize{15bp}{18bp}\selectfont\fonteDiagrama] at (1000,79) {Relação lógica};
+\node[anchor=west,text=silver,font=\fontsize{18bp}{21bp}\selectfont\fonteDiagrama\bfseries] at (30,133) {Silver};
+\node[anchor=east,text=muted,font=\fontsize{15bp}{18bp}\selectfont\ttfamily] at (342,133) {dados/silver/radar.sqlite};
+\draw[silver,line width=2bp] (30,151) -- (342,151);
+\node[anchor=west,text=gold,font=\fontsize{18bp}{21bp}\selectfont\fonteDiagrama\bfseries] at (454,133) {Gold};
+\node[anchor=east,text=muted,font=\fontsize{15bp}{18bp}\selectfont\ttfamily] at (1190,133) {dados/gold/radar.sqlite};
+\draw[gold,line width=2bp] (454,151) -- (1190,151);
+% Vincular o cadastro de cada modelo às suas observações diárias.
+\entidade{30}{169}{silver}{models}{31}{
+  model\_id/TEXT/PK,first\_seen/TEXT/,last\_seen/TEXT/,metadata/TEXT/}
+\entidade{30}{453}{silver}{model\_snapshots}{31}{
+  model\_id/TEXT/{PK/FK},reference\_date/TEXT/PK,downloads/INTEGER/,likes/INTEGER/,metadata/TEXT/}
+\draw[silver,line width=2.1bp] (185,337) -- (185,453);
+\node[anchor=east,text=silver,font=\fontsize{16bp}{19bp}\selectfont\fonteDiagrama\bfseries] at (172,352) {1};
+\node[anchor=east,text=silver,font=\fontsize{16bp}{19bp}\selectfont\fonteDiagrama\bfseries] at (172,436) {0..N};
+\node[anchor=west,text=muted,font=\fontsize{16bp}{19bp}\selectfont\ttfamily] at (197,394) {model\_id};
+% Representar as associações lógicas por modelo, data e revisão.
+\entidade{454}{169}{gold}{indicadores}{27.45}{
+  reference\_date/TEXT/PK,category/TEXT/PK,model\_id/TEXT/PK,
+  downloads/INTEGER/,likes/INTEGER/,trending\_score/INTEGER/,
+  created\_at/TEXT/,previous\_date/TEXT/,delta/INTEGER/,growth\_pct/REAL/,
+  parameters/INTEGER/,weight\_bytes/INTEGER/,license/TEXT/,formats/TEXT/,descricao/TEXT/,revision/TEXT/}
+\entidade{878}{169}{gold}{arquivos}{31}{
+  model\_id/TEXT/PK,revision/TEXT/PK,filename/TEXT/,size\_bytes/INTEGER/}
+\draw[gold,line width=1.9bp,dash pattern=on 6bp off 4bp] (342,512) -- (454,512);
+\node[anchor=west,text=gold,font=\fontsize{15bp}{18bp}\selectfont\fonteDiagrama\bfseries] at (349,499) {1};
+\node[anchor=east,text=gold,font=\fontsize{15bp}{18bp}\selectfont\fonteDiagrama\bfseries] at (447,499) {1..N};
+\node[anchor=center,text=muted,font=\fontsize{14bp}{17bp}\selectfont\ttfamily] at (398,531) {model\_id};
+\node[anchor=center,text=muted,font=\fontsize{14bp}{17bp}\selectfont\ttfamily] at (398,549) {reference\_date};
+\draw[gold,line width=1.9bp,dash pattern=on 6bp off 4bp] (766,260) -- (878,260);
+\node[anchor=west,text=gold,font=\fontsize{15bp}{18bp}\selectfont\fonteDiagrama\bfseries] at (773,247) {0..N};
+\node[anchor=east,text=gold,font=\fontsize{15bp}{18bp}\selectfont\fonteDiagrama\bfseries] at (871,247) {0..1};
+\node[anchor=center,text=muted,font=\fontsize{14bp}{17bp}\selectfont\ttfamily] at (822,279) {model\_id};
+\node[anchor=center,text=muted,font=\fontsize{14bp}{17bp}\selectfont\ttfamily] at (822,297) {revision};
+\fill[gold!5!white] (878,379) rectangle ++(312,273);
+\node[anchor=west,text=gold,font=\fontsize{18bp}{21bp}\selectfont\fonteDiagrama\bfseries] at (894,402) {Visões de indicadores};
+\draw[gold!30!white,line width=1bp] (894,422) -- (1174,422);
+\node[anchor=west,text=gold,font=\fontsize{18bp}{21bp}\selectfont\ttfamily\bfseries] at (894,445) {tendencias};
+\node[anchor=west,text=ink,font=\fontsize{14bp}{17bp}\selectfont\ttfamily] at (894,470) {trending\_score > 0};
+\node[anchor=west,text=gold,font=\fontsize{18bp}{21bp}\selectfont\ttfamily\bfseries] at (894,517) {crescimento};
+\node[anchor=west,text=ink,font=\fontsize{14bp}{17bp}\selectfont\ttfamily] at (894,542) {delta > 0};
+\node[anchor=west,text=gold,font=\fontsize{18bp}{21bp}\selectfont\ttfamily\bfseries] at (894,589) {lancamentos};
+\node[anchor=west,text=ink,font=\fontsize{14bp}{17bp}\selectfont\ttfamily] at (894,614) {date(created\_at) = reference\_date};
+\node[anchor=west,text=config,font=\fontsize{18bp}{21bp}\selectfont\fonteDiagrama\bfseries] at (30,696) {Configuração e envio};
+\node[anchor=east,text=muted,font=\fontsize{15bp}{18bp}\selectfont\ttfamily] at (1190,696) {dados/config/alertas.sqlite};
+\draw[config,line width=2bp] (30,714) -- (1190,714);
+% Separar as preferências do controle de entrega semanal.
+\entidade{30}{732}{config}{preferences}{30}{id/INTEGER/PK,value/TEXT/}
+\entidade{454}{732}{config}{deliveries}{30}{week/TEXT/PK,status/TEXT/}
+\node[anchor=west,text=config,font=\fontsize{18bp}{21bp}\selectfont\fonteDiagrama\bfseries] at (805,749) {Boletim semanal};
+\node[anchor=west,text=ink,font=\fontsize{15bp}{18bp}\selectfont\fonteDiagrama] at (805,777) {As preferências definem a seleção de modelos.};
+\node[anchor=west,text=ink,font=\fontsize{15bp}{18bp}\selectfont\fonteDiagrama] at (805,799) {O registro por semana ISO evita envios repetidos.};
+\node[anchor=west,text=ink,font=\fontsize{15bp}{18bp}\selectfont\fonteDiagrama] at (805,821) {As duas tabelas são independentes.};
+\draw[border,line width=1bp] (30,864) -- (1190,864);
+\node[anchor=west,text=ink,font=\fontsize{15bp}{18bp}\selectfont\fonteDiagrama\bfseries] at (30,889) {PK};
+\node[anchor=west,text=muted,font=\fontsize{15bp}{18bp}\selectfont\fonteDiagrama] at (58,889) {Chave primária};
+\node[anchor=west,text=ink,font=\fontsize{15bp}{18bp}\selectfont\fonteDiagrama\bfseries] at (236,889) {FK};
+\node[anchor=west,text=muted,font=\fontsize{15bp}{18bp}\selectfont\fonteDiagrama] at (263,889) {Chave estrangeira};
+\node[anchor=west,text=ink,font=\fontsize{15bp}{18bp}\selectfont\fonteDiagrama\bfseries] at (480,889) {0..1};
+\node[anchor=west,text=muted,font=\fontsize{15bp}{18bp}\selectfont\fonteDiagrama] at (517,889) {Zero ou um};
+\node[anchor=west,text=ink,font=\fontsize{15bp}{18bp}\selectfont\fonteDiagrama\bfseries] at (699,889) {0..N};
+\node[anchor=west,text=muted,font=\fontsize{15bp}{18bp}\selectfont\fonteDiagrama] at (745,889) {Zero ou vários};
+\node[anchor=west,text=ink,font=\fontsize{15bp}{18bp}\selectfont\fonteDiagrama\bfseries] at (960,889) {1..N};
+\node[anchor=west,text=muted,font=\fontsize{15bp}{18bp}\selectfont\fonteDiagrama] at (1003,889) {Um ou vários};
+\node[anchor=west,text=muted,font=\fontsize{14bp}{17bp}\selectfont\fonteDiagrama] at (30,918) {A relação entre a Silver e a Gold considera a carga concluída. Cada observação gera um indicador por categoria.};
+\end{tikzpicture}
+\endgroup

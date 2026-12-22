@@ -1,5 +1,6 @@
 \documentclass[portuguese]{sbc2025}
 \usepackage{booktabs}
+\usepackage{tikz}
 \usepackage{multicol}
 \usepackage{listings}
 \usepackage{url}
@@ -139,6 +140,28 @@ Um repositório pode aparecer nas três listas. A Silver agrupa as ocorrências 
 A Gold abre \texttt{dados/gold/radar.sqlite} e anexa o banco histórico com \texttt{ATTACH DATABASE}~\citep{attach}. O nome \texttt{silver} identifica a origem durante a conexão. A tabela \texttt{indicadores} é recalculada em uma transação, inclusive quando chega uma data retroativa. As visões de tendências, crescimento e lançamentos alimentam as consultas. O relatório diário em Markdown associa cada leitura à última observação anterior do modelo, mesmo após uma lacuna.
 
 \noindent\etapa{Diferença entre histórico e alta diária.} Em um teste, o mesmo modelo registrou 14 downloads em 03/04 e 16 em 05/04, sem observação no dia 04/04. O relatório indicou uma diferença de dois downloads desde a leitura anterior. A ausência do dia intermediário impediu atribuir essa diferença a um único dia.
+
+\clearpage
+\subsection{Estrutura relacional dos bancos SQLite}
+A Figura~\ref{fig:der} representa as seis tabelas e as três visões do ModelRadar. A Silver preserva o histórico, a Gold organiza as consultas e o banco de configuração mantém as preferências e os registros de envio. A Bronze armazena os lotes em JSON. Por isso, seus arquivos ficam fora do modelo relacional.
+
+\begin{center}
+\resizebox{\linewidth}{!}{\input{figuras/der.tex}}
+\captionof{figure}{Diagrama entidade-relacionamento do ModelRadar. A linha contínua identifica a chave estrangeira declarada no SQLite. As linhas tracejadas representam associações feitas pelas consultas da aplicação.}
+\label{fig:der}
+\end{center}
+
+\subsection{Cardinalidades e efeito das chaves compostas}
+\noindent\etapa{Cadastro e histórico.} Cada linha de \texttt{model\_snapshots} corresponde a um modelo de \texttt{models}. Um modelo pode acumular várias observações ao longo do tempo. A combinação de \texttt{model\_id} e \texttt{reference\_date} garante uma única linha por dia. Assim, duas coletas do mesmo modelo em 22/12 atualizam a mesma linha. Uma coleta em 23/12 cria outra e preserva a anterior.
+
+\medskip
+\noindent\etapa{Histórico e indicadores.} Após a carga, a Gold gera uma linha por categoria associada à observação. A chave inclui a data, a categoria e o modelo. Se um repositório aparecer em duas tarefas, a Silver guarda uma observação e a Gold produz dois indicadores. Na amostra de 22/12/2026, as 178 linhas de indicadores corresponderam a 178 observações da Silver.
+
+\medskip
+\noindent\etapa{Modelos e arquivos.} A consulta associa cada indicador a, no máximo, um arquivo pela combinação de \texttt{model\_id} e \texttt{revision}. Essa chave permite reutilizar a medida em datas diferentes e evita atribuir a uma nova revisão o tamanho da anterior. Na amostra, 18 indicadores encontraram um arquivo correspondente. A junção \texttt{LEFT JOIN} preservou os demais, inclusive aqueles cujo tamanho já havia sido informado pelo Hub.
+
+\medskip
+\noindent\etapa{Preferências e entregas.} A tabela \texttt{preferences} guarda a seleção vigente. A tabela \texttt{deliveries} usa a semana ISO como chave. Alterar a seleção após um envio mantém a reserva daquela semana e evita uma segunda mensagem.
 
 \clearpage
 \section{Validação do fluxo e tratamento de falhas}
