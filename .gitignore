@@ -1,0 +1,14 @@
+.env
+.work/
+dados/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.db*
+*.sqlite*
+*.aux
+*.log
+*.out
+*.synctex.gz
+latex/*.pdf
+.venv/

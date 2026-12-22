@@ -1,0 +1,33 @@
+name: modelradar
+services:
+  prefect-server:
+    image: prefecthq/prefect:3.7.6-python3.12
+    command: prefect server start --host 0.0.0.0
+    environment:
+      PREFECT_HOME: /var/lib/prefect
+      PREFECT_SERVER_ANALYTICS_ENABLED: "false"
+      PREFECT_SERVER_UI_API_URL: http://localhost:${PREFECT_PORT:-4200}/api
+    ports:
+      - "127.0.0.1:${PREFECT_PORT:-4200}:4200"
+    volumes:
+      - prefect:/var/lib/prefect
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:4200/api/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  runner:
+    build: .
+    depends_on:
+      prefect-server:
+        condition: service_healthy
+    environment:
+      PREFECT_API_URL: http://prefect-server:4200/api
+      PREFECT_UI_URL: http://localhost:${PREFECT_PORT:-4200}
+      RADAR_CRON: ${RADAR_CRON:-0 8 * * *}
+    volumes:
+      - ./dados:/app/dados
+
+volumes:
+  prefect:

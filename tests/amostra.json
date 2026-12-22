@@ -1,0 +1,7 @@
+{
+  "text-generation": [
+    {"id":"lab/alpha","downloads":14,"likes":2,"pipeline_tag":"text-generation","tags":["license:mit","gguf"],"createdAt":"2025-04-03T00:00:00Z","sha":"a"},
+    {"id":"lab/beta"}
+  ],
+  "document-question-answering": [{"id":"lab/alpha","downloads":14,"likes":2,"pipeline_tag":"text-generation","tags":["license:mit","gguf"],"createdAt":"2025-04-03T00:00:00Z","sha":"a"}]
+}
