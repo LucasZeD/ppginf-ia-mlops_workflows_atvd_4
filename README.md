@@ -166,6 +166,6 @@ Se o deployment não aparecer, conferir `docker compose logs prefect-server runn
 
 ## Relatório e referências
 
-Para recompilar com TeX Live, entrar em [latex](latex/), executar `pdflatex main.tex` duas vezes e copiar `main.pdf` para a raiz como `ModelRadar.pdf`. A classe SBC 2025 do modelo REIC e as capturas acompanham o fonte.
+Para recompilar com TeX Live, entrar em [latex](latex/) e executar `latexmk -pdf main.tex`. O comando resolve as citações de [refs.bib](latex/refs.bib) com BibTeX e aplica o estilo `apalike-sol` do modelo REIC. Para compilar manualmente, executar `pdflatex main.tex`, depois `bibtex main` e mais duas vezes `pdflatex main.tex`. Após a conferência, copiar `main.pdf` para a raiz como `ModelRadar.pdf`.
 
 Consultar a [listagem de modelos do Hub](https://huggingface.co/docs/huggingface_hub/en/package_reference/hf_api#huggingface_hub.HfApi.list_models), o [catálogo de tarefas](https://huggingface.co/tasks), a [execução local do Prefect](https://docs.prefect.io/v3/how-to-guides/deployment_infra/run-flows-in-local-processes), o [Docker Compose](https://docs.docker.com/compose/) e o [UPSERT do SQLite](https://www.sqlite.org/lang_upsert.html).
