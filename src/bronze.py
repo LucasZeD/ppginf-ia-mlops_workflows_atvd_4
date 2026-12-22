@@ -1,6 +1,8 @@
 """Consultar as tarefas do Hub e publicar o lote completo de uma só vez."""
 
 import json
+import re
+from itertools import product
 from pathlib import Path
 
 import httpx
@@ -14,7 +16,8 @@ CATEGORIES = {
     "text-to-image": "Geração de imagens",
     "text-to-video": "Geração de vídeos",
 }
-FIELDS = ["createdAt", "lastModified", "downloads", "likes", "tags", "pipeline_tag", "sha"]
+SORTS = ("downloads", "trendingScore", "createdAt")
+FIELDS = [*SORTS, "lastModified", "likes", "tags", "pipeline_tag", "sha", "safetensors"]
 
 
 def publish(path: Path, content: str):
@@ -29,26 +32,27 @@ def collect(root: Path, day: str, limit: int) -> Path:
     if not 1 <= limit <= 100:
         raise ValueError("Escolher de 1 a 100 modelos por tarefa.")
 
-    batches = {}
+    batches = {key: {} for key in SORTS}
     with httpx.Client(timeout=20, follow_redirects=True) as client:
-        for category in CATEGORIES:
+        for category, order in product(CATEGORIES, SORTS):
             # Solicitar apenas metadados e restringir o volume antes da transferência.
             response = client.get(API, params={
-                "pipeline_tag": category, "sort": "downloads", "direction": -1,
+                "pipeline_tag": category, "sort": order, "direction": -1,
                 "limit": limit, "expand": FIELDS,
             })
             response.raise_for_status()
             rows = response.json()
             if not isinstance(rows, list) or not 0 < len(rows) <= limit:
-                raise ValueError(f"Volume inesperado para {category}")
+                raise ValueError(f"Volume inesperado para {category} ({order})")
             for row in rows:
-                if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row["id"].strip():
-                    raise ValueError(f"Modelo sem identificador em {category}")
-            batches[category] = rows
-            print(f"{category} | {len(rows)} registros coletados")
+                identifier = row.get("id") if isinstance(row, dict) else None
+                if not isinstance(identifier, str) or not re.fullmatch(r"[\w.-]+(?:/[\w.-]+)?", identifier):
+                    raise ValueError(f"Identificador inválido em {category}")
+            batches[order][category] = rows
+            print(f"{category} | {order} | {len(rows)} registros coletados")
 
-    # Preservar a coleta anterior se uma das seis consultas falhar.
+    # Publicar somente após obter os três recortes de cada categoria.
     path = root / "bronze" / f"{day}.json"
-    batch = {"reference_date": day, "limit": limit, "responses": batches}
+    batch = {"reference_date": day, "limit": limit, "samples": batches}
     publish(path, json.dumps(batch, ensure_ascii=False, indent=2))
     return path

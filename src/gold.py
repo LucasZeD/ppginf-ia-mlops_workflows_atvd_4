@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from src.bronze import CATEGORIES, publish
+from src.analytics import INDICATORS, materialize, metric, ranking, read_db
 
 
 def changes(current, previous, day, history):
@@ -34,6 +35,7 @@ def changes(current, previous, day, history):
 
 
 def report(database: Path, day: str, limit: int) -> Path:
+    gold = materialize(database)
     with closing(sqlite3.connect(database)) as db:
         history = db.execute("SELECT max(reference_date) FROM model_snapshots WHERE reference_date < ?",
                              (day,)).fetchone()[0]
@@ -60,28 +62,43 @@ def report(database: Path, day: str, limit: int) -> Path:
 
     lines = [f"# ModelRadar | {day} (UTC)", "",
              f"**{len(rows)} modelos distintos** na amostra diária do [Hugging Face](https://huggingface.co/models).",
-             f"Última consulta com até {limit} modelos por filtro `pipeline_tag`, em ordem decrescente de downloads.",
-             "Consolidar todas as observações do dia, mantendo a última leitura de cada modelo.",
+             f"Última consulta com até {limit} resultados por tarefa e ordenação (downloads, tendência e criação).",
+             "A amostra diária conserva a última leitura de cada modelo visto no dia.",
              "Um modelo pode integrar mais de uma categoria.", "",
              f"Referência anterior mais recente no banco: {history}. Comparação com a data indicada por modelo."
              if history else "Primeira coleta. Usar como linha de base, sem comparação histórica.", "",
              "## Cobertura", "", "| Tarefa | Filtro | Modelos |", "|---|---|---:|"]
     for key, name in CATEGORIES.items():
         lines.append(f"| {name} | `{key}` | {len(groups[key])} |")
+    with closing(read_db(gold)) as db:
+        for indicator, title in INDICATORS.items():
+            lines.extend(["", f"## {title}", ""])
+            if indicator == "crescimento":
+                lines.append("Diferença positiva do contador de downloads entre dois dias UTC consecutivos.")
+            if indicator == "tendencias":
+                lines.append("Pontuação trendingScore do Hub, independente da variação medida localmente.")
+            lines.extend(["", "| Tarefa | Destaques da amostra |", "|---|---|"])
+            for key, name in CATEGORIES.items():
+                selected = ranking(db, day, key, indicator, min(limit, 3))
+                labels = [f"[{r['model_id']}](https://huggingface.co/{quote(r['model_id'])}) "
+                          f"({metric(r, indicator)})" for r in selected]
+                lines.append(f"| {name} | {' · '.join(labels) or 'Sem registros comparáveis'} |")
+    lines.extend(["", "## Observações completas por categoria"])
     for key, name in CATEGORIES.items():
         if groups[key]:
-            lines.extend(["", f"## {name}", "",
+            lines.extend(["", f"### {name}", "",
                           "| Posição | Modelo | Downloads | Curtidas | Anterior | Observações |",
                           "|---:|---|---:|---:|---|---|"])
             lines.extend(f"| {i} | {line} |" for i, line in enumerate(groups[key], 1))
     lines.extend(["", "## Interpretação", "",
-                  "A amostra limitada por downloads não representa todo o catálogo. Desempate por curtidas e identificador.",
+                  "A seleção é limitada e pode perder lançamentos entre consultas. Desempate por curtidas e identificador.",
+                  "A alta do contador do Hub não corresponde necessariamente aos downloads ocorridos no dia.",
                   "Popularidade não mede qualidade, desempenho ou compatibilidade com hardware.",
                   "Perguntas sobre documentos não equivalem a OCR. n/d indica dado indisponível.",
                   "Criação indica a data do repositório, sem assegurar a primeira publicação pública.",
                   "Primeira observação indica entrada no histórico local. Revisão indica alteração do SHA, sem identificar o arquivo modificado.",
                   "Os sinais + e - expressam diferenças de contadores entre observações.", ""])
-    path = database.parent / "gold" / f"{day}.md"
+    path = gold.parent / f"{day}.md"
     publish(path, "\n".join(lines))
     print(f"{len(rows)} modelos processados em {path}")
     return path

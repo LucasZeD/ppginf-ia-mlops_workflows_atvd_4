@@ -7,7 +7,7 @@ import pytest
 from prefect.testing.utilities import prefect_test_harness
 
 from src import flow
-from src.bronze import API, CATEGORIES, publish
+from src.bronze import API, CATEGORIES, SORTS, publish
 
 
 @pytest.fixture(scope="module")
@@ -46,11 +46,11 @@ def test_tentativas_e_preservacao(server, monkeypatch, tmp_path, codes, success)
     print(f"HTTP {codes} | consultas {len(calls)} | estado {state.name}")
     if success:
         assert state.is_completed()
-        assert len(calls) == len(CATEGORIES) + 1
+        assert len(calls) == len(CATEGORIES) * len(SORTS) + 1
         assert (tmp_path / "gold/2025-04-03.md").exists()
     else:
         assert state.is_failed()
         assert len(calls) == len(codes)
         assert prior.read_text() == "coleta anterior"
-        assert not (tmp_path / "radar.sqlite").exists()
+        assert not (tmp_path / "silver").exists()
         assert not (tmp_path / "gold").exists()

@@ -57,7 +57,13 @@ def normalize(responses):
                 continue
             tags = row.get("tags")
             tags = sorted({t for t in tags if isinstance(t, str)}) if isinstance(tags, list) else []
+            weights = row.get("safetensors")
+            if not isinstance(weights, dict):
+                weights = {}
             models[identifier] = {
+                "trendingScore": counter(row.get("trendingScore")),
+                "parameters": counter(weights.get("total")),
+                "weight_bytes": counter(weights.get("totalFileSize")),
                 "categories": [category], "tags": tags,
                 "license": [t[8:] for t in tags if t.startswith("license:")],
                 "formats": [t for t in tags if t in ("gguf", "safetensors", "onnx")],
@@ -69,11 +75,33 @@ def normalize(responses):
     return models
 
 
+def silver_path(root: Path) -> Path:
+    # Migrar apenas com o gravador antigo parado e sem sobrescrever outro catálogo.
+    legacy = root / "radar.sqlite"
+    target = root / "silver" / "radar.sqlite"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if legacy.exists():
+        if target.exists() or any(root.glob("radar.sqlite-*")):
+            raise RuntimeError("Conferir a existência de dois bancos ou de uma transação antiga.")
+        with closing(sqlite3.connect(legacy)) as db:
+            if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                raise ValueError("Falha de integridade no banco anterior.")
+            db.execute("SELECT model_id FROM model_snapshots LIMIT 1")
+        legacy.rename(target)
+    return target
+
+
 def persist(path: Path) -> Path:
     batch = json.loads(path.read_text(encoding="utf-8"))
     day = batch["reference_date"]
-    models = normalize(batch["responses"])
-    database = path.parents[1] / "radar.sqlite"
+    # Aceitar os JSONs anteriores e combinar os recortes antes de deduplicar.
+    samples = batch["samples"] if "samples" in batch else {"downloads": batch["responses"]}
+    combined = {}
+    for sample in samples.values():
+        for category, rows in sample.items():
+            combined.setdefault(category, []).extend(rows)
+    models = normalize(combined)
+    database = silver_path(path.parents[1])
     with closing(sqlite3.connect(database)) as db, db:
         db.execute("PRAGMA foreign_keys = ON")
         db.executescript(SCHEMA)
