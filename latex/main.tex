@@ -21,7 +21,7 @@
 \captionsetup{hypcap=false}
 \renewcommand{\mailfont}{\small\rightskip5.5pc}
 \renewcommand{\keywordfont}{\small}
-\category{Orquestração de Workflow \enspace / \enspace Trabalho final individual \enspace / \enspace 22 de dezembro de 2026}
+\category{Orquestração de Workflow \enspace / \enspace Trabalho final individual}
 \title[ModelRadar \enspace / \enspace Orquestração de Workflow]{\textcolor{marinho}{ModelRadar: monitoramento diário de modelos do Hugging Face com Prefect}}
 \engtitle{\textcolor{verde}{Daily monitoring of Hugging Face models with Prefect}}
 \author[Lucas Zegrine Duarte \enspace / \enspace PUC Minas]{\affil{\textbf{Lucas Zegrine Duarte} \enspace | \enspace PUC Minas}}
@@ -39,10 +39,10 @@
 \maketitle
 \begin{mail}\href{mailto:lucas.zegrine@gmail.com}{lucas.zegrine@gmail.com}\end{mail}
 \begin{abstract-pt}
-Um modelo que aparece hoje entre os mais baixados pode ter sido criado há meses. O ModelRadar distingue a criação de um repositório, sua primeira observação e as revisões posteriores. O Prefect coordena 18 consultas diárias ao Hugging Face e a consolidação dos metadados em SQLite. No último lote de 22/12/2026, a inclusão de tendências e criações recentes ampliou a cobertura de 60 para 172 modelos. O histórico diário reuniu 178 identificadores únicos. A validação incluiu falhas simuladas, consultas em dois clientes MCP e entrega de um boletim por e-mail em ambiente local.
+Um modelo que aparece hoje entre os mais baixados pode ter sido criado há meses. O ModelRadar distingue a criação de um repositório, sua primeira observação e as revisões posteriores. O Prefect coordena 18 consultas diárias ao Hugging Face e a consolidação dos metadados em SQLite. No lote analisado, a inclusão de tendências e criações recentes ampliou a cobertura de 60 para 172 modelos. O histórico diário reuniu 178 identificadores únicos. A validação incluiu falhas simuladas, consultas em dois clientes MCP e entrega de um boletim por e-mail em ambiente local.
 \end{abstract-pt}
 \begin{abstract-en}
-A model entering a download ranking today may have been created months ago. ModelRadar distinguishes repository creation, first observation and subsequent revisions. Prefect orchestrates 18 daily queries to the Hugging Face Hub and stores metadata in SQLite. In the last batch on December 22, 2026, adding trending and recently created repositories increased coverage from 60 to 172 models. The daily history contained 178 distinct identifiers. Tests included simulated failures, queries from two MCP clients and delivery to a local email inbox.
+A model entering a download ranking today may have been created months ago. ModelRadar distinguishes repository creation, first observation and subsequent revisions. Prefect orchestrates 18 daily queries to the Hugging Face Hub and stores metadata in SQLite. In the batch analyzed, adding trending and recently created repositories increased coverage from 60 to 172 models. The daily history contained 178 distinct identifiers. Tests included simulated failures, queries from two MCP clients and delivery to a local email inbox.
 \end{abstract-en}
 \begin{pchaves}Orquestração, Prefect, idempotência, catálogo de modelos\end{pchaves}
 \begin{keywords}Workflow orchestration, Prefect, idempotency, model catalog\end{keywords}
@@ -314,9 +314,6 @@ A seleção por downloads identificou os modelos com maior procura na amostra. A
 A separação entre criação, primeira observação e revisão evita anunciar como lançamento um modelo que apenas entrou na amostra. A chave por identificador e data preservou 178 observações únicas no dia, mesmo com várias execuções. As falhas controladas confirmaram a recuperação de erros transitórios e a preservação do lote anterior diante de respostas inválidas.
 
 As duas consultas via MCP reproduziram os campos objetivos dos 30 destaques. O boletim ofereceu uma forma de acompanhar apenas a categoria de interesse, com uma entrega em duas solicitações para a mesma semana. Para uma equipe que seleciona modelos, esses resultados permitem restringir a lista de candidatos e consultar a origem dos dados antes de investir em testes de execução.
-
-\subsection{Limitações e continuidade}
-A janela real contém um dia de observação. A próxima avaliação requer coletas em dias consecutivos para distinguir crescimento persistente de oscilações do contador. A escolha final de um modelo de transcrição, por exemplo, ainda exige medir erros em áudios representativos, tempo de processamento e memória consumida no equipamento de destino.
 
 \begingroup
 \small
