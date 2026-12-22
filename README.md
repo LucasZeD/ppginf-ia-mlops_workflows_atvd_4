@@ -6,7 +6,7 @@ PUC Minas | Pós-graduação em Engenharia de Inteligência Artificial e MLOps |
 
 Um modelo apareceu hoje entre os mais baixados. Quando o repositório foi criado? Ele já havia aparecido antes? Houve uma revisão? O ModelRadar consulta os metadados públicos do Hugging Face, guarda observações diárias em SQLite e produz um relatório com rankings e links. Nenhum peso de modelo é transferido.
 
-[Relatório da atividade](ModelRadar.pdf) · [Requisitos e avaliação](docs/requisitos.md) · [Roteiro com marcações de tempo](divulgation/roteiro.md)
+[Relatório da atividade](ModelRadar.pdf) · [Resultados por categoria](resultados/) · [Requisitos e avaliação](docs/requisitos.md) · [Roteiro com marcações de tempo](divulgation/roteiro.md)
 
 ## O que acompanhar
 
@@ -134,7 +134,7 @@ Após ampliar a coleta, a execução `attentive-kittiwake` registrou 172 modelos
 
 Após a coleta, executar `docker compose exec runner python -m src.sizes` para completar os tamanhos ausentes no Top 5 a partir do inventário público da revisão. Executar `docker compose exec runner python -m src.briefing` e abrir o HTML da semana em `dados/gold`. O boletim preserva a versão em texto e o destinatário configurado localmente.
 
-Pedir aos agentes a [mesma consulta](docs/testes/pergunta.txt). Conferir as respostas completas do [Claude Code](docs/testes/claude.md) e do [GPT no Codex](docs/testes/codex.md). O critério é o maior contador de downloads observado na janela, com desempate por curtidas e identificador. O tamanho corresponde ao total SafeTensors ou a um arquivo identificado, que pode ser só um componente. A estimativa de VRAM exige considerar a execução.
+Pedir aos agentes a [mesma consulta](docs/testes/pergunta.txt). Consultar as [seis tabelas de resultados](resultados/) ou conferir as respostas completas do [Claude Code](docs/testes/claude.md) e do [GPT no Codex](docs/testes/codex.md). O critério é o maior contador de downloads observado na janela, com desempate por curtidas e identificador. O tamanho corresponde ao total SafeTensors ou a um arquivo identificado, que pode ser só um componente. A estimativa de VRAM exige considerar a execução.
 
 ## Verificar o funcionamento
 

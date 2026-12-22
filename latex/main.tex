@@ -274,7 +274,7 @@ docker exec -i modelradar-runner-1 python -m src.mcp_server
 O subcomando \texttt{exec} inicia o servidor dentro do executor ativo e \texttt{-i} mantém a entrada padrão aberta. O transporte \texttt{stdio} permite trocar mensagens com o processo no contêiner sem publicar uma porta MCP. A opção \texttt{-m} carrega o módulo no ambiente que já contém as dependências e os dados. A consulta aos provedores pode consumir a cota de cada conta e transmite os metadados selecionados.
 
 \subsection{Pergunta e comparação dos resultados}
-O ensaio restringiu cada cliente à ferramenta \texttt{destaques}. Ambos receberam a mesma pergunta sobre os cinco modelos mais baixados de cada categoria, com diferencial, downloads, curtidas, tamanho e link. A janela de sete dias terminou em 22/12/2026, única data com dados. A pergunta integral e as respostas foram preservadas em \texttt{docs/testes/}.
+O ensaio restringiu cada cliente à ferramenta \texttt{destaques}. Ambos receberam a mesma pergunta sobre os cinco modelos mais baixados de cada categoria, com diferencial, downloads, curtidas, tamanho e link. A janela de sete dias terminou em 22/12/2026, única data com dados. As seis tabelas por categoria e os links para as respostas completas estão em \texttt{resultados/}.
 
 \captura{.94}{0 0 0 0}{mcp-claude}{Claude Code. A consulta retornou 28.017.476 downloads e 3.811 curtidas para o primeiro modelo de texto.}
 
@@ -306,7 +306,6 @@ A chave da tabela de entregas combina o ano e a semana ISO. A primeira solicita�
 Se a conexão falhar antes da submissão, a reserva é liberada. Se o servidor puder ter recebido a mensagem, a reserva é mantida para conferência. Essa escolha reduz o risco de duplicação quando a confirmação se perde.
 
 O corpo HTML foi verificado em larguras de 375 e 640 pixels, sem rolagem horizontal. A alternativa em texto conserva as métricas e os endereços dos modelos.
-\input{destaques}
 
 \clearpage
 \section{Conclusão}
@@ -322,7 +321,6 @@ A janela real contém um dia de observação. A próxima avaliação requer cole
 \begingroup
 \small
 \renewcommand{\refname}{Referências}
-\renewcommand{\bibsection}{\section*{Referências}\noindent Documentação técnica consultada em 22 de dezembro de 2026.\par\smallskip}
 \setlength{\bibsep}{3pt}
 \begin{thebibliography}{14}
 \bibitem{tasks} \textbf{Hugging Face}. \textit{Tasks}.\newline \url{https://huggingface.co/tasks}
