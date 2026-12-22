@@ -8,9 +8,22 @@ Um modelo apareceu hoje entre os mais baixados. Quando o repositório foi criado
 
 [Relatório da atividade](ModelRadar.pdf) · [Requisitos e avaliação](docs/requisitos.md) · [Roteiro com marcações de tempo](divulgation/roteiro.md)
 
+## O que acompanhar
+
+| Pergunta | Sinal |
+|---|---|
+| Quem lidera a amostra? | Downloads informados pelo Hub |
+| Quem está em evidência agora? | Pontuação positiva `trendingScore`, inclusive fora dos mais baixados |
+| Quem mais cresceu? | Aumento absoluto do contador de downloads desde o dia anterior e percentual quando a base é positiva |
+| Quais repositórios foram criados? | Data de criação informada pela fonte, separada da primeira observação local |
+
+Em 22/12/2026, [Qwen/Qwen-Image-2.1](https://huggingface.co/Qwen/Qwen-Image-2.1) liderou a tendência em imagens com 51 pontos e ficou em 11º por downloads na amostra. Selecionar apenas os dez mais baixados teria deixado esse modelo de fora.
+
+A coleta diária e a prévia semanal funcionam sem credenciais de IA. Para ativar e-mail, consultar a Gold no Claude Code ou Codex e conversar pelo Telegram, seguir o [guia de integrações](docs/assistente.md).
+
 ## Pitch em vídeo
 
-[Abrir ou baixar o pitch de 6 min 12 s](divulgation/ModelRadar.mp4). Se o navegador do repositório não exibir o vídeo, selecionar **Download raw file** ou abrir `divulgation/ModelRadar.mp4` após clonar o projeto. O MP4 contém vídeo H.264 e áudio AAC. O acesso acompanha o do repositório. A narração é sintética em português, produzida localmente com Piper. A gravação do disparo real começa em **02:34**.
+[Abrir ou baixar o pitch de 6 min 12 s](divulgation/ModelRadar.mp4). Se o navegador do repositório não exibir o vídeo, selecionar **Download raw file** ou abrir `divulgation/ModelRadar.mp4` após clonar o projeto. O MP4 contém vídeo H.264 e áudio AAC. O acesso acompanha o do repositório. A narração é sintética em português, produzida localmente com Piper. A gravação do disparo real começa em **02:34**. O vídeo e as quatro primeiras páginas do relatório documentam a versão inicial, com seis consultas. A extensão para 18 consultas e boletim semanal está descrita na seção final do relatório.
 
 ## Executar do zero
 
@@ -38,7 +51,9 @@ docker compose exec runner python -m src.check
 | Caminho | Conteúdo |
 |---|---|
 | `dados/bronze/AAAA-MM-DD.json` | Data, limite e respostas originais por filtro da última coleta completa |
-| `dados/radar.sqlite` | Catálogo e observações diárias |
+| `dados/silver/radar.sqlite` | Catálogo e observações diárias |
+| `dados/gold/radar.sqlite` | Indicadores e visões SQL de tendências, crescimento e lançamentos |
+| `dados/gold/semana-AAAA-MM-DD.txt` | Boletim criado pelo fluxo semanal ou por `docker compose exec runner python -m src.briefing` |
 | `dados/gold/AAAA-MM-DD.md` | Cobertura, ranking, comparação histórica e links dos modelos |
 
 Para encerrar, executar `docker compose down`. O volume nomeado conserva o histórico do Prefect e a pasta `dados/` continua no computador. O agendamento depende dos serviços em execução. Evitar a opção `-v` para preservar o volume.
@@ -50,28 +65,49 @@ flowchart LR
     H[API do Hugging Face] --> B[Bronze]
     B --> J[JSON diário]
     J --> S[Silver]
-    S --> D[(SQLite)]
+    S --> D[(SQLite Silver)]
     D --> G[Gold]
     G --> M[Relatório Markdown]
+    G --> A[(SQLite Gold)]
+    A --> R[Boletim semanal]
+    A --> C[Claude Code e Codex via MCP]
+    A --> T[Telegram opcional]
+    R --> E[SMTP opcional]
     P[Prefect] -.-> B
     P -.-> S
     P -.-> G
 ```
 
 - **Orquestração**. [src/flow.py](src/flow.py) fixa a referência UTC no início. O servidor hospeda a API e a interface. O runner usa `serve` para registrar e executar o fluxo em processos locais. Prefect 3.7.6 com Python 3.12 nos dois serviços permite incluir agenda, estados e novas tentativas no código Python. O limite global e o limite local são um para serializar gravações.
-- **Bronze**. [src/bronze.py](src/bronze.py) usa HTTPX para consultar `GET https://huggingface.co/api/models` com `pipeline_tag`, `sort=downloads`, `direction=-1`, `limit` e `expand`. Há tempo limite de 20 segundos por operação de rede. Falhas de transporte, HTTP 408, 429 e 5xx permitem duas novas tentativas do lote, após 3 e 10 segundos. Uma resposta vazia, inválida ou sem identificador interrompe a coleta. Após seis consultas válidas, substituir o JSON por meio de arquivo temporário.
+- **Bronze**. [src/bronze.py](src/bronze.py) usa HTTPX para consultar `GET https://huggingface.co/api/models` com `pipeline_tag`, `sort` alternando entre `downloads`, `trendingScore` e `createdAt`, `direction=-1`, `limit` e `expand`. Há tempo limite de 20 segundos por operação de rede. Falhas de transporte, HTTP 408, 429 e 5xx permitem duas novas tentativas do lote, após 3 e 10 segundos. Uma resposta vazia, inválida ou sem identificador interrompe a coleta. Após 18 consultas válidas, substituir o JSON por meio de arquivo temporário.
 - **Silver**. [src/silver.py](src/silver.py) trata datas, contadores, tags e categorias. Em caso de sobreposição, usar os metadados da primeira leitura e manter todas as associações do lote. Licenças e formatos são extraídos de tags explícitas. Contadores desconhecidos ficam nulos. Uma transação executa UPSERT em `models` por `model_id` e em `model_snapshots` por `(model_id, reference_date)`. Referências anteriores preservam o estado mais recente. O modelo continua no histórico se sair da amostra.
 - **Gold**. [src/gold.py](src/gold.py) consulta a última observação estritamente anterior de cada modelo. Ordenar por downloads, curtidas e identificador torna o ranking determinístico para os mesmos dados. Na primeira data, apresentar a linha de base. Nas demais, separar entrada no histórico, criação do repositório, mudança de revisão, metadados e variações dos contadores. O Markdown também é substituído por meio de arquivo temporário.
 
 SQLite mantém a solução local simples, com um único escritor. A transação cobre as duas tabelas. Cada arquivo tem substituição individual. Se a Gold falhar depois da gravação do banco, corrigir a causa, reexecutar a mesma data e conferir o estado no Prefect antes de usar o relatório.
+
+### Consultar as camadas no SQLite
+
+A primeira gravação da Silver migra automaticamente o antigo `dados/radar.sqlite` após verificar a integridade. Parar o gravador antigo antes da atualização. Se existirem dois bancos ou arquivos de transação antigos, a migração é interrompida para evitar sobrescrita. O JSON permanece na Bronze para conservar os dados de origem.
+
+Usar [ATTACH DATABASE](https://www.sqlite.org/lang_attach.html) em uma conexão vazia, a partir da raiz, para acessar os dois arquivos pelos nomes `silver` e `gold`. Esses nomes duram enquanto a conexão estiver aberta. As tabelas e visões persistem nos arquivos. O [roteiro SQL](docs/consultas.sql) inclui exemplos de comparação entre as camadas.
+
+```sql
+ATTACH DATABASE 'dados/silver/radar.sqlite' AS silver;
+ATTACH DATABASE 'dados/gold/radar.sqlite' AS gold;
+SELECT * FROM silver.models LIMIT 5;
+SELECT * FROM gold.tendencias ORDER BY reference_date DESC, trending_score DESC LIMIT 10;
+```
+
+A Gold recalcula os indicadores do histórico local em uma transação para refletir eventuais datas retroativas. A tabela `indicadores` possui uma linha por data, tarefa e modelo. A visão `crescimento` requer dois dias consecutivos. Após uma lacuna, o Markdown ainda compara com a última leitura conhecida na seção completa, mas exclui esse intervalo do ranking de alta diária. A variação do contador pode incluir a saída de downloads antigos da janela da fonte. A visão `lancamentos` inclui repositórios criados no dia observado. O boletim pesquisa criações nos sete dias do período.
 
 ## Agenda e parâmetros
 
 | Configuração | Padrão | Como alterar |
 |---|---|---|
 | Agenda | 08h em America/Sao_Paulo | Definir `RADAR_CRON=0 9 * * *` em `.env` para executar às 09h e aplicar `docker compose up -d` |
+| Boletim | Segunda às 09h em America/Sao_Paulo | Configurar `BOLETIM_CRON`. O envio por SMTP fica desativado até configurar `RADAR_EMAIL=1` |
 | Porta da interface | 4200 | Usar `PREFECT_PORT` em `.env` e recriar com `docker compose up -d` |
-| `limit` | 10 por categoria | Em **Custom run**, informar um inteiro entre 1 e 100 |
+| `limit` | 10 por categoria e ordenação | Em **Custom run**, informar um inteiro entre 1 e 100 |
 | `reference_date` | Dia UTC da execução | Em **Custom run**, indicar uma data ISO como `2026-12-22` somente se desejar rotular a consulta atual com essa referência |
 
 Alterar a referência não reconstrói o catálogo de outra data. Para validar dias diferentes sem contaminar o histórico real, usar os testes com a amostra local.
@@ -87,9 +123,11 @@ Alterar a referência não reconstrói o catálogo de outra data. Para validar d
 | Geração de imagens | `text-to-image` |
 | Geração de vídeos | `text-to-video` |
 
-A categoria documental cobre perguntas sobre documentos e não identifica todos os modelos de OCR. O recorte por downloads favorece modelos populares. A criação de um repositório pode anteceder sua publicação. Uma revisão pode alterar apenas a documentação. Downloads e curtidas não medem precisão ou compatibilidade com GPU.
+A categoria documental cobre perguntas sobre documentos e não identifica todos os modelos de OCR. Apenas os primeiros resultados de cada uma das três ordenações são coletados. Em categorias muito ativas, podem ocorrer mais lançamentos do que o limite entre duas coletas. A criação de um repositório pode anteceder sua publicação. Uma revisão pode alterar apenas a documentação. Downloads e curtidas não medem precisão ou compatibilidade com GPU.
 
 A primeira coleta real de 22/12/2026 encontrou 60 modelos distintos. [openai-community/gpt2](https://huggingface.co/openai-community/gpt2) liderou a categoria de texto com 28.017.476 downloads e 3.811 curtidas na consulta. A repetição do dia pode atualizar contadores e acrescentar modelos. O JSON representa o último lote completo, enquanto a Gold reúne as últimas observações dos modelos vistos no dia. Por isso o total diário pode superar o limite de uma consulta.
+
+Após ampliar a coleta, a execução `attentive-kittiwake` registrou 172 modelos distintos. A seguinte, `nickel-sparrow`, também trouxe 172, dos quais seis ainda não constavam na data. O total diário foi de 178 identificadores sem duplicatas. A captura a seguir documenta a primeira versão.
 
 ![Prévia da cobertura diária e do ranking de geração de texto](latex/figuras/gold.png)
 
@@ -106,13 +144,15 @@ A segunda opção supõe o nome padrão do projeto Compose. Para inspecionar os 
 
 | Verificação | Resultado de 22/12/2026 |
 |---|---|
-| Disparo manual pela CLI e pela interface | Quatro execuções concluídas. [Agenda](latex/figuras/agenda.png), [tarefas](latex/figuras/tarefas.png) e [logs](latex/figuras/logs.png) |
+| Versão inicial, CLI e interface | Quatro execuções concluídas. [Agenda](latex/figuras/agenda.png), [tarefas](latex/figuras/tarefas.png) e [logs](latex/figuras/logs.png) |
 | Disparo automático em cópia limpa | Usar em ambiente isolado `RADAR_CRON=* * * * *` durante a verificação. Às 15h29 de São Paulo, a execução automática `determined-bustard` concluiu as três tarefas com 60 modelos. O projeto principal manteve a agenda diária |
-| Repetir a data e consultar `python -m src.check` | 60 linhas, 60 identificadores distintos e 0 duplicatas |
+| Versão inicial, repetir a data e consultar `python -m src.check` | 60 linhas, 60 identificadores distintos e 0 duplicatas |
 | Executar `docker compose up --force-recreate -d` | As quatro execuções persistiram. Os hashes SHA-256 de SQLite, JSON e Markdown permaneceram iguais |
 | Histórico controlado | Mesmo modelo em datas diferentes, atualização no mesmo dia, retorno após ausência e preservação do estado atual |
 | Respostas HTTP controladas | Recuperação de 503 e 429. Três 503 consecutivos encerraram o fluxo em `Failed`. HTTP 400 e lista vazia falharam sem repetição |
-| Suíte sem rede | 11 testes aprovados em 15,56 s |
+| Coleta ampliada | 178 identificadores distintos no dia e 53 repositórios com data de criação em 22/12. Uma única data real, sem ranking local de crescimento |
+| Boletim semanal | Execução `immortal-crow` concluída com prévia local. SMTP simulado com TLS em loopback, uma entrega em duas tentativas |
+| Suíte ampliada sem rede | 19 testes aprovados em 14,88 s, incluindo migração, comparação entre datas e MCP por stdio |
 
 Se o deployment não aparecer, conferir `docker compose logs prefect-server runner` e verificar a porta configurada. Em caso de falha na Bronze, verificar o código HTTP e a conectividade do contêiner. Uma coleta malsucedida conserva os arquivos anteriores. Conferir a data e o estado da execução antes de interpretar o resultado.
 

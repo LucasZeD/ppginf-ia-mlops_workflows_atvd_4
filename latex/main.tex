@@ -36,10 +36,10 @@
 \maketitle
 \begin{mail}\href{mailto:lucas.zegrine@gmail.com}{lucas.zegrine@gmail.com}\end{mail}
 \begin{abstract-pt}
-Como distinguir um lançamento de uma primeira observação no catálogo? Nesta atividade, um fluxo do Prefect coleta metadados públicos em seis categorias, mantém um histórico no SQLite e gera um relatório em Markdown. Quatro execuções na mesma data produziram 60 observações distintas. A prática inclui a reprodução em contêineres, a análise de falhas controladas e a conferência das evidências.
+Como distinguir um lançamento de uma primeira observação no catálogo? Nesta atividade, um fluxo do Prefect coleta metadados públicos em seis categorias, mantém um histórico no SQLite e gera um relatório em Markdown. Na versão inicial, quatro execuções na mesma data produziram 60 observações distintas. A prática inclui a reprodução em contêineres, a análise de falhas controladas e a conferência das evidências.
 \end{abstract-pt}
 \begin{abstract-en}
-A Prefect workflow collects public metadata for six model categories, stores daily observations in SQLite and produces a Markdown report. Four runs on the same date yielded 60 distinct observations. The exercise covers container deployment, controlled failures and interpretation of the evidence.
+A Prefect workflow collects public metadata for six model categories, stores daily observations in SQLite and produces a Markdown report. In the first version, four runs on the same date yielded 60 distinct observations. The exercise covers container deployment, controlled failures and interpretation of the evidence.
 \end{abstract-en}
 \begin{pchaves}Orquestração, Prefect, idempotência, catálogo de modelos\end{pchaves}
 \begin{keywords}Workflow orchestration, Prefect, idempotency, model catalog\end{keywords}
@@ -163,4 +163,59 @@ A repetição da mesma data permitiu distinguir o número de execuções do núm
 \href{https://huggingface.co/docs/huggingface_hub/en/package_reference/hf_api}{Hugging Face, filtros de modelos} \enspace | \enspace
 \href{https://docs.prefect.io/v3/how-to-guides/deployment_infra/run-flows-in-local-processes}{Prefect, execução local} \enspace | \enspace
 \href{https://www.sqlite.org/lang_upsert.html}{SQLite, UPSERT}.
+\clearpage
+\section{Ampliar a coleta e acompanhar tendências}
+As páginas anteriores documentam a execução original, com seis consultas ordenadas por downloads. Na segunda etapa da atividade, investigar um problema dessa seleção. Se um repositório acaba de ser criado, como encontrá-lo antes que alcance o grupo dos mais baixados?
+
+\subsection{Comparar três recortes}
+Executar novamente o fluxo diário. Para cada categoria, a Bronze agora solicita três listas de até dez resultados. Localizar no JSON o campo \texttt{samples} e comparar os identificadores nas listas de downloads, tendência e criação. No dia 22/12/2026, os dois lotes ampliados tiveram 172 identificadores distintos cada. O segundo acrescentou seis identificadores ao conjunto do primeiro. A Silver terminou o dia observado com 178 registros únicos e nenhuma duplicata.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.22}
+\small
+\begin{tabular}{@{}p{.24\linewidth}p{.29\linewidth}p{.40\linewidth}@{}}
+\toprule
+\textbf{Pergunta} & \textbf{Medida} & \textbf{Resultado na validação}\\
+\midrule
+Quem já é popular? & Downloads do Hub & Classificação por categoria na amostra diária.\\
+Quem está em alta? & \texttt{trendingScore} positivo & 89 registros com pontuação positiva.\\
+Quem cresceu mais? & Diferença entre dois dias consecutivos & Sem par de datas reais. Nos testes, de 10 para 30 downloads, a alta foi de 20 ou 200\%.\\
+Quem chegou agora? & Criação do repositório na data observada & 53 registros criados no dia. A publicação pública pode ter ocorrido em outra data.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Consultar Silver e Gold na mesma conexão}
+A Bronze conserva o JSON original. A Silver mantém o histórico em \texttt{dados/silver/radar.sqlite}. A Gold usa outro arquivo SQLite com indicadores por tarefa, modelo e dia. Para relacionar os dados, abrir uma conexão SQLite em memória na raiz do projeto e executar os comandos abaixo. Os nomes das camadas são locais à conexão.
+
+\begin{lstlisting}
+ATTACH DATABASE 'dados/silver/radar.sqlite' AS silver;
+ATTACH DATABASE 'dados/gold/radar.sqlite' AS gold;
+SELECT g.model_id, g.trending_score, s.first_seen
+FROM gold.tendencias g JOIN silver.models s USING (model_id)
+WHERE g.category = 'text-to-image'
+ORDER BY g.reference_date DESC, g.trending_score DESC LIMIT 3;
+\end{lstlisting}
+
+\noindent\etapa{Por que ampliar a busca?} Na categoria de imagens, o repositório \texttt{Qwen/Qwen-Image-2.1} ocupou o 11º lugar por downloads na amostra, com 357.265, e o primeiro por tendência, com 51 pontos. Uma seleção restrita aos dez mais baixados teria deixado esse candidato de fora. O identificador da organização faz diferença. O repositório \texttt{Comfy-Org/Qwen-Image-2.1} é outro registro.
+
+\begin{multicols}{2}
+\subsection{Interpretar a memória}
+Na consulta de imagem, o modelo \texttt{Qwen/Qwen-Image-2.1} apresentou arquivos SafeTensors de aproximadamente 13,25 GiB. Dividir os bytes informados por \(2^{30}\) para reproduzir o valor. Uma placa de 16 GB ainda precisa acomodar componentes adicionais, ativações e memória temporária. O tamanho dos arquivos não confirma a viabilidade da execução.
+
+\subsection{Personalizar a seleção}
+Solicitar ao cliente MCP que mantenha apenas tendências e lançamentos de imagem. Conferir a prévia antes de autorizar o envio. No Telegram, usar \texttt{/foco imagem} e depois \texttt{/indicadores tendencias lancamentos}. A configuração preserva a coleta das outras categorias.
+\columnbreak
+\subsection{Conferir o boletim semanal}
+Gerar uma prévia com o comando a seguir.
+\begin{lstlisting}[basicstyle=\fontsize{7}{9}\ttfamily]
+docker compose exec runner python -m src.briefing
+\end{lstlisting}
+Abrir o arquivo de texto na Gold. O boletim informa quantos dias foram observados na janela de sete dias. A agenda padrão é segunda-feira às 9h em São Paulo. A entrega por e-mail exige configuração local.
+
+\subsection{Delimitar a validação}
+Os 19 testes passaram sem acesso externo. Os comandos MCP dos dois clientes foram verificados com o servidor local. O teste SMTP com TLS recebeu uma mensagem em duas tentativas na mesma semana. As contas pessoais e a conversa com provedores externos ficaram fora do teste. Consultar \texttt{docs/assistente.md} para ativar os canais.
+\end{multicols}
+
+\noindent\etapa{Limite da amostra.} Mais de dez criações entre duas consultas de uma categoria podem deixar repositórios de fora. Para aprofundar a busca, aumentar o limite por filtro ou reduzir o intervalo entre coletas.
 \end{document}
