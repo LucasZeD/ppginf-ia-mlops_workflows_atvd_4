@@ -113,28 +113,37 @@ A escolha do Prefect permitiu definir em Python a dependência entre tarefas, a 
 
 \clearpage
 \section{Preparação dos dados e persistência}
-Cada tarefa recebe como entrada o resultado da anterior. A Bronze entrega o caminho do JSON validado, a Silver devolve o caminho do banco histórico e a Gold produz indicadores e um relatório diário. Essa sequência permite localizar a origem de uma divergência entre a resposta da API e a consulta do usuário.
+A Bronze reúne os metadados públicos recebidos da API. A Silver transforma o lote em observações diárias e a Gold calcula os indicadores consultados pelos agentes e pelo boletim.
 
-\subsection{Bronze e integridade do lote}
-O cliente HTTPX usa um limite de 20 segundos por operação de rede. Cada resposta deve conter de um a dez itens na configuração padrão, todos com identificadores válidos. Somente depois de validar as 18 respostas a aplicação grava um arquivo temporário e substitui o JSON da data em \texttt{dados/bronze/}. Uma falha de coleta preserva o último lote completo. A data de referência é fixada em UTC no início do fluxo para impedir uma troca de dia entre as tarefas.
-
-\captura{.76}{392 30 12 506}{logs-ampliados}{Final da execução \texttt{nickel-sparrow}. Os três filtros de vídeo retornaram dez itens cada. A Silver consolidou 172 modelos do lote e a Gold processou 178 registros do dia.}
-
-\subsection{Silver e identidade dos modelos}
-Um repositório pode aparecer nas três listas. A Silver agrupa as ocorrências pelo identificador completo, preserva as categorias associadas e mantém valores ausentes como nulos. Atribuir zero a uma contagem desconhecida produziria uma queda artificial. O banco \texttt{dados/silver/radar.sqlite} contém duas tabelas.
+\subsection{Conteúdo e integridade do lote Bronze}
+O arquivo \texttt{dados/bronze/2026-12-22.json} reúne as 18 respostas da coleta. A data UTC, fixada no início do fluxo, fica em \texttt{reference\_date}. O campo \texttt{limit} registra o limite de dez itens por consulta. As listas em \texttt{samples} são agrupadas por ordenação e tarefa. Por exemplo, a lista \texttt{samples.downloads.text-generation} reúne os modelos de geração de texto selecionados por downloads.
 
 \begin{center}\small
-\begin{tabular}{@{}p{.24\linewidth}p{.27\linewidth}p{.43\linewidth}@{}}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}p{.40\linewidth}p{.56\linewidth}@{}}
 \toprule
-\textbf{Tabela} & \textbf{Chave} & \textbf{Finalidade}\\
+\textbf{Campos recebidos por modelo} & \textbf{Uso na consolidação e na análise}\\
 \midrule
-\texttt{models} & Identificador do modelo & Preservar primeira e última observação e os metadados mais recentes.\\[4pt]
-\texttt{model\_snapshots} & Identificador e data UTC & Manter uma leitura por dia para comparar contadores e revisões.\\
+\texttt{id}, \texttt{pipeline\_tag} & Identificar o repositório e a tarefa declarada pelo Hub.\\
+\texttt{downloads}, \texttt{likes}, \texttt{trendingScore} & Registrar downloads, curtidas e o sinal de tendência do Hub.\\
+\texttt{createdAt}, \texttt{lastModified}, \texttt{sha} & Distinguir criação, última alteração e revisão do repositório.\\
+\texttt{tags} & Extrair licença, formatos e características do modelo.\\
+\texttt{safetensors.total} & Obter a quantidade de parâmetros informada pelo Hub.\\
+\texttt{safetensors.totalFileSize} & Registrar o tamanho dos arquivos SafeTensors em bytes.\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\noindent O SQLite atende ao volume local e dispensa outro serviço. As duas tabelas são atualizadas na mesma transação. Quando a chave já existe, o \texttt{UPSERT} atualiza a observação correspondente~\citep{upsert}. Assim, a repetição da mesma entrada preserva a quantidade de linhas e uma leitura diferente pode atualizar os valores.
+\noindent\etapa{Exemplo da coleta.} O primeiro item da lista de texto, \texttt{openai-community/gpt2}, registrou 28.017.476 downloads, 3.811 curtidas, 137.022.720 parâmetros e 548.105.171 bytes. O objeto \texttt{safetensors} apareceu em 67 das 180 ocorrências do lote. Nas demais, a Silver preservou a ausência da medida como valor nulo.
+
+O JSON preserva também o identificador interno \texttt{\_id} e, quando disponível, a distribuição de parâmetros por tipo numérico em \texttt{safetensors.parameters}. A Silver utiliza o identificador público \texttt{id} e o total de parâmetros informado em \texttt{safetensors.total}.
+
+O cliente HTTPX limita cada operação de rede a 20 segundos. A Bronze valida a quantidade de itens e os identificadores de cada resposta antes de substituir o JSON por meio de um arquivo temporário. Se uma consulta falhar, o último lote completo permanece disponível.
+
+\captura{.64}{392 30 12 506}{logs-ampliados}{Execução \texttt{nickel-sparrow}. Os três filtros de vídeo retornaram dez itens cada. A Silver consolidou 172 modelos do lote e a Gold processou 178 registros do dia.}
+
+\subsection{Silver e identidade dos modelos}
+A Silver agrupa os dados por \texttt{model\_id}, derivado de \texttt{id}. Quando um modelo aparece em várias listas, a aplicação mantém os valores da primeira ocorrência no lote e reúne as categorias em que foi encontrado. O SQLite atende ao volume local e dispensa um servidor adicional. O cadastro em \texttt{models} e a observação em \texttt{model\_snapshots} são gravados na mesma transação. O \texttt{UPSERT} atualiza uma chave existente sem duplicar a linha~\citep{upsert}.
 
 \subsection{Gold e cálculo dos indicadores}
 A Gold abre \texttt{dados/gold/radar.sqlite} e anexa o banco histórico com \texttt{ATTACH DATABASE}~\citep{attach}. O nome \texttt{silver} identifica a origem durante a conexão. A tabela \texttt{indicadores} é recalculada em uma transação, inclusive quando chega uma data retroativa. As visões de tendências, crescimento e lançamentos alimentam as consultas. O relatório diário em Markdown associa cada leitura à última observação anterior do modelo, mesmo após uma lacuna.
@@ -142,8 +151,8 @@ A Gold abre \texttt{dados/gold/radar.sqlite} e anexa o banco histórico com \tex
 \noindent\etapa{Diferença entre histórico e alta diária.} Em um teste, o mesmo modelo registrou 14 downloads em 03/04 e 16 em 05/04, sem observação no dia 04/04. O relatório indicou uma diferença de dois downloads desde a leitura anterior. A ausência do dia intermediário impediu atribuir essa diferença a um único dia.
 
 \clearpage
-\subsection{Estrutura relacional dos bancos SQLite}
-A Figura~\ref{fig:der} representa as seis tabelas e as três visões do ModelRadar. A Silver preserva o histórico, a Gold organiza as consultas e o banco de configuração mantém as preferências e os registros de envio. A Bronze armazena os lotes em JSON. Por isso, seus arquivos ficam fora do modelo relacional.
+\subsection{Origem dos dados e estrutura relacional}
+A Figura~\ref{fig:der} mostra o JSON da Bronze como fonte externa aos três bancos SQLite. A seta indica a leitura do lote pela Silver. O diagrama distingue essa transferência das relações entre as seis tabelas e apresenta as três visões da Gold.
 
 \begin{center}
 \resizebox{\linewidth}{!}{\input{figuras/der.tex}}
@@ -152,7 +161,7 @@ A Figura~\ref{fig:der} representa as seis tabelas e as três visões do ModelRad
 \end{center}
 
 \subsection{Cardinalidades e efeito das chaves compostas}
-\noindent\etapa{Cadastro e histórico.} Cada linha de \texttt{model\_snapshots} corresponde a um modelo de \texttt{models}. Um modelo pode acumular várias observações ao longo do tempo. A combinação de \texttt{model\_id} e \texttt{reference\_date} garante uma única linha por dia. Assim, duas coletas do mesmo modelo em 22/12 atualizam a mesma linha. Uma coleta em 23/12 cria outra e preserva a anterior.
+\noindent\etapa{Cadastro e histórico.} Um modelo pode acumular várias observações. A chave de \texttt{model\_snapshots} combina \texttt{model\_id} e \texttt{reference\_date}. Duas coletas do mesmo modelo em 22/12 atualizam a mesma linha. Uma coleta em 23/12 cria outra e preserva a anterior.
 
 \medskip
 \noindent\etapa{Histórico e indicadores.} Após a carga, a Gold gera uma linha por categoria associada à observação. A chave inclui a data, a categoria e o modelo. Se um repositório aparecer em duas tarefas, a Silver guarda uma observação e a Gold produz dois indicadores. Na amostra de 22/12/2026, as 178 linhas de indicadores corresponderam a 178 observações da Silver.

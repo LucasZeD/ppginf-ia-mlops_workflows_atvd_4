@@ -6,6 +6,7 @@
 \definecolor{muted}{HTML}{446076}
 \definecolor{silver}{HTML}{245877}
 \definecolor{gold}{HTML}{09665F}
+\definecolor{bronze}{HTML}{874817}
 \definecolor{config}{HTML}{53537E}
 \definecolor{border}{HTML}{CBD9E1}
 \definecolor{pale}{HTML}{F4F8FA}
@@ -32,11 +33,26 @@
   \end{scope}%
 }
 \begin{tikzpicture}[x=1bp,y=-1bp,inner sep=0pt,outer sep=0pt]
-\fill[white] (21,17) rectangle (1199,935);
-\node[anchor=west,text=gold,font=\fontsize{17bp}{20bp}\selectfont\fonteDiagrama\bfseries] at (30,37) {ModelRadar};
-\node[anchor=west,text=muted,font=\fontsize{14bp}{17bp}\selectfont\fonteDiagrama\bfseries] at (148,37) {/   SQLITE};
-\node[anchor=west,text=ink,font=\fontsize{31bp}{34bp}\selectfont\fonteDiagrama\bfseries] at (30,79) {Diagrama entidade-relacionamento};
-\node[anchor=east,text=muted,font=\fontsize{16bp}{19bp}\selectfont\fonteDiagrama] at (1190,39) {3 bancos   /   6 tabelas   /   3 visões};
+\fill[white] (21,-61) rectangle (1199,935);
+% Distinguir a leitura do arquivo JSON das associações entre tabelas.
+\begin{scope}[anchor=west,font=\fontsize{16bp}{19bp}\selectfont\ttfamily,text=ink]
+\fill[bronze!7!white] (30,-52) rectangle (1190,47);
+\fill[bronze] (30,-52) rectangle (36,47);
+\node[text=bronze,font=\fontsize{19bp}{22bp}\selectfont\fonteDiagrama\bfseries] at (51,-29) {Bronze \enspace / \enspace JSON diário};
+\node at (51,0) {dados/bronze/2026-12-22.json};
+\node at (51,26) {reference\_date, limit, samples};
+\draw[bronze!35!white,line width=1bp] (343,-39) -- (343,34);
+\node[text=bronze,font=\fontsize{17bp}{20bp}\selectfont\fonteDiagrama\bfseries] at (362,-29) {Cada item de samples por ordenação e tarefa};
+\node at (362,0) {id, pipeline\_tag, tags, sha, createdAt, lastModified};
+\node at (362,26) {downloads, likes, trendingScore};
+\draw[bronze!35!white,line width=1bp] (842,-39) -- (842,34);
+\node[text=bronze,font=\fontsize{17bp}{20bp}\selectfont\fonteDiagrama\bfseries] at (860,-29) {Quando disponíveis};
+\node at (860,0) {safetensors.total};
+\node at (860,26) {safetensors.totalFileSize};
+\end{scope}
+\draw[bronze,line width=2.4bp,->,>=stealth] (185,47) -- (185,109);
+\node[anchor=west,text=bronze,font=\fontsize{16bp}{19bp}\selectfont\fonteDiagrama\bfseries] at (200,79) {Leitura e normalização};
+\node[anchor=west,text=ink,font=\fontsize{17bp}{20bp}\selectfont\fonteDiagrama\bfseries] at (454,79) {SQLite \enspace / \enspace 3 bancos e 6 tabelas};
 \draw[silver,line width=2.2bp] (742,79) -- (785,79);
 \node[anchor=west,text=ink,font=\fontsize{15bp}{18bp}\selectfont\fonteDiagrama] at (794,79) {Chave estrangeira};
 \draw[gold,line width=2.2bp,dash pattern=on 6bp off 4bp] (948,79) -- (991,79);
