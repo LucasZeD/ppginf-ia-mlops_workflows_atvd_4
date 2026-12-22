@@ -1,5 +1,6 @@
 .env
 .work/
+/*-context/
 dados/
 __pycache__/
 .pytest_cache/

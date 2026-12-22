@@ -1,0 +1,166 @@
+\documentclass[portuguese]{sbc2025}
+\usepackage{booktabs}
+\usepackage{multicol}
+\usepackage{listings}
+\usepackage{url}
+\definecolor{marinho}{HTML}{17384D}
+\definecolor{verde}{HTML}{09665F}
+\definecolor{nevoa}{HTML}{EFF5F6}
+\hypersetup{colorlinks=true,urlcolor=verde,linkcolor=verde,
+  pdftitle={ModelRadar: monitoramento de modelos com Prefect},
+  pdfauthor={Lucas Zegrine Duarte}}
+\lstset{basicstyle=\small\ttfamily,backgroundcolor=\color{nevoa},
+  frame=single,framerule=0pt,framesep=5pt,xleftmargin=5pt,xrightmargin=5pt,
+  columns=fullflexible,keepspaces=true,breaklines=true,aboveskip=8pt,belowskip=8pt}
+\jtitle{PUC Minas \enspace / \enspace Pós-graduação em Engenharia de Inteligência Artificial e MLOps}
+\jyear{2026}
+\makeatletter
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[L]{\small\itshape\@jtitle}\fancyfoot[C]{\small\thepage}}
+\makeatother
+\captionsetup{hypcap=false}
+\renewcommand{\mailfont}{\small\rightskip5.5pc}
+\renewcommand{\keywordfont}{\small}
+\category{Orquestração de Workflow \enspace / \enspace Trabalho final individual \enspace / \enspace 22 de dezembro de 2026}
+\title[ModelRadar \enspace / \enspace Orquestração de Workflow]{\textcolor{marinho}{ModelRadar: monitoramento diário de modelos do Hugging Face com Prefect}}
+\engtitle{\textcolor{verde}{Daily monitoring of Hugging Face models with Prefect}}
+\author[Lucas Zegrine Duarte \enspace / \enspace PUC Minas]{\affil{\textbf{Lucas Zegrine Duarte} \enspace | \enspace PUC Minas}}
+\fancyfoot[C]{\small\thepage}
+\newcommand{\captura}[4]{\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering\includegraphics[width=#1\linewidth,trim=#2,clip]{figuras/#3.png}
+\captionof{figure}{#4}\end{minipage}\par\smallskip}
+\newcommand{\etapa}[1]{\textcolor{verde}{\textbf{#1}}}
+\setlength{\multicolsep}{6pt}
+\raggedbottom
+\begin{document}
+\begin{frontmatter}
+\maketitle
+\begin{mail}\href{mailto:lucas.zegrine@gmail.com}{lucas.zegrine@gmail.com}\end{mail}
+\begin{abstract-pt}
+Como distinguir um lançamento de uma primeira observação no catálogo? Nesta atividade, um fluxo do Prefect coleta metadados públicos em seis categorias, mantém um histórico no SQLite e gera um relatório em Markdown. Quatro execuções na mesma data produziram 60 observações distintas. A prática inclui a reprodução em contêineres, a análise de falhas controladas e a conferência das evidências.
+\end{abstract-pt}
+\begin{abstract-en}
+A Prefect workflow collects public metadata for six model categories, stores daily observations in SQLite and produces a Markdown report. Four runs on the same date yielded 60 distinct observations. The exercise covers container deployment, controlled failures and interpretation of the evidence.
+\end{abstract-en}
+\begin{pchaves}Orquestração, Prefect, idempotência, catálogo de modelos\end{pchaves}
+\begin{keywords}Workflow orchestration, Prefect, idempotency, model catalog\end{keywords}
+\end{frontmatter}
+
+\section{Definir a pergunta da aula}
+Suponha que uma equipe procure um modelo para transcrever entrevistas. Ao consultar o catálogo hoje, encontra um nome que não estava na lista de ontem. O modelo pode ser antigo e ter acabado de entrar entre os dez mais baixados. Como verificar a diferença?
+
+O exercício consiste em separar três acontecimentos. O campo \texttt{createdAt} registra a criação do repositório na fonte. O campo \texttt{first\_seen} registra a primeira observação local. Uma mudança de \texttt{sha} indica outra revisão do repositório. A revisão, por si só, não identifica qual arquivo mudou.
+
+\subsection{Delimitar a consulta}
+Acessar o \href{https://huggingface.co/tasks}{catálogo de tarefas} e localizar geração de texto, reconhecimento de fala, síntese de voz, perguntas sobre documentos, geração de imagens e geração de vídeos. Para cada tarefa, coletar até dez resultados em ordem decrescente de downloads. A consulta de documentos seleciona modelos que respondem a perguntas sobre páginas. Seu alcance difere do reconhecimento óptico de caracteres em geral.
+
+\subsection{Antecipar o resultado}
+Com seis filtros e dez itens, uma rodada retorna no máximo 60 registros antes da deduplicação. Se um identificador aparecer em duas categorias, contabilizá-lo uma vez no total e mantê-lo nas duas listas. Repetir a coleta com os mesmos identificadores deve conservar a quantidade de linhas do dia.
+
+\subsection{Registrar a hipótese}
+Anotar separadamente o número de execuções do fluxo e o total de observações no banco. Se o fluxo rodar quatro vezes sem mudança nos identificadores, esperar quatro registros no Prefect e apenas uma linha por modelo na data.
+
+\newpage
+\section{Preparar o ambiente}
+Instalar Docker com Compose e iniciar o mecanismo de contêineres Linux. Abrir um terminal no diretório que contém \texttt{docker-compose.yml}. A construção requer internet. A consulta pública dispensa token.
+
+\begin{lstlisting}
+docker compose up --build -d
+docker compose ps
+docker compose logs runner
+\end{lstlisting}
+
+O primeiro comando constrói a imagem e inicia dois serviços em segundo plano. No segundo, conferir se \texttt{prefect-server} exibe \texttt{healthy}. No terceiro, procurar o nome \texttt{ModelRadar/diario}. O registro pode levar alguns segundos após a inicialização.
+
+\subsection{Entender os dois serviços}
+O servidor expõe a interface e a API. O próprio Prefect conserva os estados das execuções em volume separado. O \textit{runner} aguarda a verificação de saúde da API e registra o fluxo com \texttt{serve}. Os dois utilizam Prefect 3.7.6 e Python 3.12.
+
+A aplicação mantém os dados no diretório local \texttt{dados/}. Essa escolha permite abrir o relatório sem entrar no contêiner. Como há apenas um processo gravando por vez, o SQLite atende ao volume do exercício e dispensa outro serviço.
+
+\subsection{Acessar o painel}
+Abrir \url{http://localhost:4200}. Nesta prática, outro projeto ocupava a porta padrão. Para reproduzir essa condição, definir \texttt{PREFECT\_PORT=4210} no arquivo \texttt{.env} antes da inicialização e abrir \url{http://localhost:4210}.
+
+Para encerrar a prática, executar \texttt{docker compose down}. Os dados locais permanecem disponíveis para a aula seguinte.
+
+\onecolumn
+\section{Disparar e acompanhar uma coleta}
+Selecionar \textbf{Deployments}, abrir \textbf{diario} e localizar a próxima execução. Na Figura~1, o cartão amarelo indica o disparo previsto para 23/12/2026 às 8h. À direita, o controle verde confirma a agenda ativa. As três linhas verdes registram execuções anteriores. O teste seguinte acrescenta uma quarta rodada na mesma data.
+
+\captura{.81}{250 207 0 0}{agenda}{Agenda do Prefect antes da quarta execução. A coluna à direita apresenta o estado Ready e o limite de concorrência igual a um.}
+
+\begin{multicols}{2}
+\subsection{Escolher os parâmetros}
+Para repetir a prática, selecionar \textbf{Run}, depois \textbf{Quick run} e, na notificação, \textbf{View run}. Para reduzir o volume, usar \textbf{Custom run} e alterar \texttt{limit} entre 1 e 100. Deixar \texttt{reference\_date} em branco para obter a data UTC da execução.
+\columnbreak
+\subsection{Interpretar os estados}
+Aguardar a transição de \textit{Scheduled} para \textit{Running} e, por fim, \textit{Completed}. Abrir \textbf{Task Runs}. Na Figura~2, seguir as setas do gráfico em ordem de execução. A lista inferior apresenta primeiro a última tarefa concluída.
+\end{multicols}
+
+\captura{.70}{255 0 0 0}{tarefas}{Execução \texttt{fancy-jacamar}. As três tarefas terminaram com sucesso. A Bronze concentrou o tempo das consultas externas.}
+
+\clearpage
+\section{Rastrear o caminho dos dados}
+Na aba \textbf{Logs}, rolar até a última mensagem e identificar a referência UTC. A chave para acompanhar o lote é a mesma data nas três camadas. Comparar as quantidades da Figura~3 com o conteúdo gravado em disco.
+
+\captura{.87}{255 0 0 0}{logs}{Seis consultas com dez itens por tarefa, 60 modelos distintos persistidos e 60 processados na camada analítica.}
+
+\begin{multicols}{2}
+\subsection{Bronze: preservar a fonte}
+Abrir \texttt{dados/bronze/2026-12-22.json}. Localizar o bloco \texttt{text-generation} e conferir o campo \texttt{id} do primeiro objeto. O cliente HTTP solicita somente metadados, com tempo limite de 20 segundos por operação. Para evitar publicar uma coleta incompleta, validar as seis respostas antes de substituir o arquivo.
+
+\subsection{Silver: consolidar os registros}
+Abrir \texttt{src/silver.py} e acompanhar a função \texttt{normalize}. Reunir os registros por identificador e conservar suas categorias. Manter os contadores desconhecidos como nulos. Atribuir zero a uma métrica ausente criaria uma queda artificial na comparação entre dias.
+
+A tabela \texttt{models} registra o estado mais recente. A tabela \texttt{model\_snapshots} contém uma linha por modelo e data. As duas gravações fazem parte da mesma transação. Ao repetir uma chave, o comando \texttt{UPSERT} atualiza os valores.
+\columnbreak
+\subsection{Gold: interpretar a comparação}
+Abrir \texttt{dados/gold/2026-12-22.md}. A etapa Gold recupera a última observação anterior de cada modelo, mesmo quando há lacunas no histórico. Os contadores determinam a classificação por downloads e o desempate por curtidas. O identificador resolve empates restantes.
+
+\subsection{Exercício com duas datas}
+Para verificar o cálculo sem esperar o dia seguinte, examinar o teste \texttt{test\_nova\_data\_e\_retorno\_apos\_ausencia}. Em 03/04, o modelo de teste \texttt{lab/alpha} registra 14 downloads. Ele sai da amostra em 04/04 e retorna com 16 em 05/04. O cálculo correto é \(16-14=2\). A revisão também muda de \texttt{a} para \texttt{b}.
+
+A amostra é controlada. Informar uma data passada no painel apenas altera a referência de gravação. A API continua retornando o catálogo consultado naquele instante.
+\end{multicols}
+
+\medskip
+\noindent\etapa{Ponto de verificação.} Reduzir o limite na segunda rodada do mesmo dia pode produzir menos itens no JSON do que no relatório. O JSON guarda o último lote completo. O histórico diário reúne os modelos observados ao longo da data, com a leitura mais recente de cada identificador. A ausência de um modelo no último lote não apaga a observação anterior.
+
+\clearpage
+\section{Conferir a saída e testar as garantias}
+Na prévia do Markdown, verificar a cobertura e abrir o primeiro link do ranking de texto. Na coleta de 22/12/2026, \texttt{openai-community/gpt2} apresentou 28.017.476 downloads e 3.811 curtidas. Conferir esses dois campos no JSON do mesmo dia. Os valores publicados no Hub podem mudar após a execução.
+
+\captura{.95}{36 57 36 0}{gold}{Prévia do relatório Gold gerado pela coleta real. A primeira data estabelece a linha de base para as comparações futuras.}
+
+\subsection{Repetir e verificar a persistência}
+Executar os dois primeiros comandos após o registro do fluxo. Recriar os serviços com o terceiro, aguardar o estado \texttt{healthy} e repetir a consulta. O último comando executa a suíte automatizada em diretórios temporários.
+\begin{lstlisting}
+docker compose exec runner prefect deployment run ModelRadar/diario --watch
+docker compose exec runner python -m src.check
+docker compose up --force-recreate -d
+docker compose exec runner python -m pytest -q
+\end{lstlisting}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.31\linewidth}p{.62\linewidth}@{}}
+\toprule
+\textbf{Verificação} & \textbf{Resultado observado}\\
+\midrule
+Primeira coleta e três repetições & 60 linhas, 60 identificadores distintos e nenhuma duplicata na data.\\
+Recriação dos serviços & Quatro execuções preservadas. Banco, JSON e Markdown com os mesmos hashes SHA-256 antes e depois.\\
+Falha HTTP 503 ou 429 transitória & Uma tentativa adicional seguida de sucesso. Sete consultas para seis tarefas do catálogo.\\
+Três respostas HTTP 503 & Estado \texttt{Failed}, com preservação do arquivo anterior e sem nova saída Gold.\\
+HTTP 400 ou lista vazia & Interrupção na primeira tentativa e registro de falha.\\
+Testes sem rede & 11 testes aprovados em 15,56 segundos, com servidor Prefect temporário.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Conclusão}
+A repetição da mesma data permitiu distinguir o número de execuções do número de observações. As falhas controladas demonstraram quando repetir uma consulta e quando interromper a publicação. Os rankings ajudam a selecionar modelos para investigação. Popularidade, por si só, não determina qualidade, consumo de memória ou adequação a uma tarefa.
+
+\smallskip
+\noindent\etapa{Leitura técnica.}
+\href{https://huggingface.co/docs/huggingface_hub/en/package_reference/hf_api}{Hugging Face, filtros de modelos} \enspace | \enspace
+\href{https://docs.prefect.io/v3/how-to-guides/deployment_infra/run-flows-in-local-processes}{Prefect, execução local} \enspace | \enspace
+\href{https://www.sqlite.org/lang_upsert.html}{SQLite, UPSERT}.
+\end{document}
