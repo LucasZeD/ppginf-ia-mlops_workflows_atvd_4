@@ -19,11 +19,11 @@ Um modelo apareceu hoje entre os mais baixados. Quando o repositório foi criado
 
 Em 22/12/2026, [Qwen/Qwen-Image-2.1](https://huggingface.co/Qwen/Qwen-Image-2.1) liderou a tendência em imagens com 51 pontos e ficou em 11º por downloads na amostra. Selecionar apenas os dez mais baixados teria deixado esse modelo de fora.
 
-A coleta diária e a prévia semanal funcionam sem credenciais de IA. Para ativar e-mail, consultar a Gold no Claude Code ou Codex e conversar pelo Telegram, seguir o [guia de integrações](docs/assistente.md).
+A coleta diária e a prévia semanal funcionam sem credenciais de IA. Para ativar o e-mail e consultar a Gold no Claude Code ou no Codex, seguir o [guia de integrações](docs/assistente.md).
 
 ## Pitch em vídeo
 
-[Abrir ou baixar o pitch de 6 min 12 s](divulgation/ModelRadar.mp4). Se o navegador do repositório não exibir o vídeo, selecionar **Download raw file** ou abrir `divulgation/ModelRadar.mp4` após clonar o projeto. O MP4 contém vídeo H.264 e áudio AAC. O acesso acompanha o do repositório. A narração é sintética em português, produzida localmente com Piper. A gravação do disparo real começa em **02:34**. O vídeo e as quatro primeiras páginas do relatório documentam a versão inicial, com seis consultas. A extensão para 18 consultas e boletim semanal está descrita na seção final do relatório.
+[Abrir ou baixar o pitch de 6 min 12 s](divulgation/ModelRadar.mp4). Se o navegador do repositório não exibir o vídeo, selecionar **Download raw file** ou abrir `divulgation/ModelRadar.mp4` após clonar o projeto. O MP4 contém vídeo H.264 e áudio AAC. O acesso acompanha o do repositório. A narração é sintética em português, produzida localmente com Piper. A gravação do disparo real começa em **02:34**. O vídeo e as quatro primeiras páginas do relatório documentam a versão inicial, com seis consultas. As páginas 5 a 8 mostram a ampliação para 18 consultas, os testes com os agentes e o boletim semanal. O [texto para a nova edição do pitch](divulgation/atualizacao_pitch.md) reúne as falas e as capturas por trecho.
 
 ## Executar do zero
 
@@ -71,7 +71,6 @@ flowchart LR
     G --> A[(SQLite Gold)]
     A --> R[Boletim semanal]
     A --> C[Claude Code e Codex via MCP]
-    A --> T[Telegram opcional]
     R --> E[SMTP opcional]
     P[Prefect] -.-> B
     P -.-> S
@@ -151,8 +150,11 @@ A segunda opção supõe o nome padrão do projeto Compose. Para inspecionar os 
 | Histórico controlado | Mesmo modelo em datas diferentes, atualização no mesmo dia, retorno após ausência e preservação do estado atual |
 | Respostas HTTP controladas | Recuperação de 503 e 429. Três 503 consecutivos encerraram o fluxo em `Failed`. HTTP 400 e lista vazia falharam sem repetição |
 | Coleta ampliada | 178 identificadores distintos no dia e 53 repositórios com data de criação em 22/12. Uma única data real, sem ranking local de crescimento |
-| Boletim semanal | Execução `immortal-crow` concluída com prévia local. SMTP simulado com TLS em loopback, uma entrega em duas tentativas |
-| Suíte ampliada sem rede | 19 testes aprovados em 14,88 s, incluindo migração, comparação entre datas e MCP por stdio |
+| Boletim semanal | Execução `immortal-crow` concluída com prévia local. No ensaio SMTP com TLS, o [Mailpit recebeu um boletim](latex/figuras/boletim-mailpit.png) em duas solicitações na mesma semana |
+| Agentes via MCP | [Claude Code](latex/figuras/mcp-claude.png) e [GPT no Codex](latex/figuras/mcp-codex.png) identificaram os mesmos três destaques de imagem e estimaram 13,25 GiB de pesos para o líder |
+| Suíte ampliada sem rede | [19 testes aprovados em 15,12 s](latex/figuras/testes-ampliados.png), incluindo migração, comparação entre datas e MCP por stdio |
+
+Para repetir a consulta nos dois clientes e receber o boletim em uma caixa local sem credenciais pessoais de e-mail, seguir o [guia de testes e capturas](docs/validacao.md).
 
 Se o deployment não aparecer, conferir `docker compose logs prefect-server runner` e verificar a porta configurada. Em caso de falha na Bronze, verificar o código HTTP e a conectividade do contêiner. Uma coleta malsucedida conserva os arquivos anteriores. Conferir a data e o estado da execução antes de interpretar o resultado.
 

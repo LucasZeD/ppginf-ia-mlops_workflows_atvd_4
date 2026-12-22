@@ -44,7 +44,7 @@ O comando supõe o nome padrão do contêiner. Conferir com `docker compose ps` 
 | `previa_semanal` | Ler o boletim da semana corrente com as regras atuais |
 | `enviar_boletim` | Exigir confirmação explícita, SMTP habilitado e destinatário fixo |
 
-As categorias disponíveis são `llm`, `stt`, `tts`, `docs`, `imagem` e `video`. Os indicadores são `popularidade`, `tendencias`, `crescimento` e `lancamentos`. O limite é de 1 a 5 resultados por categoria e indicador. A alteração vale para a próxima prévia e o próximo envio. A coleta permanece completa para permitir mudanças de foco sem lacunas. As preferências são compartilhadas por uma única pessoa entre os canais.
+As categorias disponíveis são `llm`, `stt`, `tts`, `docs`, `imagem` e `video`. Os indicadores são `popularidade`, `tendencias`, `crescimento` e `lancamentos`. O limite é de 1 a 5 resultados por categoria e indicador. A alteração vale para a próxima prévia e o próximo envio. A coleta permanece completa para permitir mudanças de foco sem lacunas. As preferências são compartilhadas por uma única pessoa entre os dois clientes MCP.
 
 Para testar o mesmo comportamento sem um cliente de IA, executar o exemplo abaixo. O comando altera as preferências locais.
 
@@ -69,28 +69,9 @@ O fluxo `Boletim/semanal` roda às segundas-feiras às 09h de São Paulo. Por pa
 
 A reserva em `dados/config/alertas.sqlite` limita o envio a uma mensagem por semana ISO, incluindo disparos manuais e MCP. Se o SMTP falhar antes da submissão, a reserva é liberada. Se a entrega ficar incerta, conferir o servidor antes de ajustar a linha em `deliveries`. Isso evita duplicações quando a confirmação de recebimento se perde. Um envio manual nesta semana impede outro na mesma semana, mesmo após mudança das regras.
 
-## Telegram e perguntas locais
 
-Criar um bot com o [BotFather](https://core.telegram.org/bots/features#botfather), informar `TELEGRAM_TOKEN` e o ID numérico da conta autorizada em `TELEGRAM_USER_ID`. Usar um bot dedicado, sem webhook ativo, pois o processo consulta `getUpdates`. Só mensagens privadas dessa conta são atendidas.
+## Escopo ativo
 
-```sh
-docker compose --profile telegram up --build -d telegram
-docker compose logs telegram
-```
+Usar e-mail e os dois clientes MCP. O serviço Telegram permanece comentado no Compose, e as variáveis correspondentes estão comentadas no exemplo de configuração.
 
-| Mensagem | Resultado |
-|---|---|
-| `/top imagem tendencias` | Ver destaques, datas e links |
-| `/foco imagem video` | Manter somente imagem e vídeo no boletim |
-| `/indicadores crescimento lancamentos` | Selecionar duas seções |
-| `/limite 2` | Selecionar dois resultados por seção |
-| `/regras` e `/semana` | Conferir preferências e boletim |
-| `/vram Qwen/Qwen-Image-2.1 4` | Simular pesos em 4 bits |
-
-O bot reconhece pedidos simples como “Quero focar em modelos de imagem”. Para perguntas livres, executar um modelo local no [Ollama](https://docs.ollama.com/api/chat), definir `OLLAMA_MODEL` com o nome instalado e recriar o serviço Telegram. O contêiner deve conseguir alcançar `host.docker.internal:11434`. Manter o servidor restrito à máquina e à rede Docker. O modelo recebe a pergunta e o boletim filtrado, sem histórico de conversas nem permissão de envio. As mensagens ainda passam pelo Telegram. Para desligar o canal, executar `docker compose --profile telegram stop telegram`.
-
-## Alcance da validação
-
-Validar o protocolo com o cliente Python MCP e os comandos das duas configurações locais. O teste automatizado inicia um servidor real, altera o foco em banco temporário e confere a prévia. Validar o SMTP com TLS em loopback e testar autorização, comandos e respostas simuladas do Ollama. A ativação nos clientes pessoais, o envio a uma caixa real, o bot conectado e a inferência no modelo escolhido dependem da configuração do usuário.
-
-Referências de integração disponíveis na documentação do [Codex](https://developers.openai.com/codex/mcp/), [Claude Code](https://code.claude.com/docs/en/mcp) e [Telegram Bot API](https://core.telegram.org/bots/api#getupdates).
+Consultar os guias do [Codex](https://developers.openai.com/codex/mcp/) e do [Claude Code](https://code.claude.com/docs/en/mcp). Ver também o [roteiro de testes e capturas](validacao.md).

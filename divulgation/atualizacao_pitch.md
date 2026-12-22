@@ -1,0 +1,64 @@
+# ModelRadar | Atualização para a edição do pitch
+
+Lucas Zegrine Duarte | lucas.zegrine@gmail.com
+
+PUC Minas | Engenharia de Inteligência Artificial e MLOps | Orquestração de Workflow
+
+## Orientação para o agente responsável pelo vídeo
+
+Usar a versão de 5 min 11,5 s como base de edição. Manter a abertura, a autoria na tela, a demonstração do Prefect e o formato 1280 × 720 a 30 fps. Conservar a versão anterior e produzir os novos cortes em uma pasta separada. Manter o vídeo sem locução até a etapa de gravação definida pelo autor. Atualizar o roteiro, os tempos, as legendas e os arquivos de montagem juntos.
+
+O novo argumento central é uma descoberta da coleta real. Em 22/12/2026, o repositório Qwen/Qwen-Image-2.1 ficou em 11º por downloads na amostra de imagens e em primeiro por tendência. O filtro antigo teria perdido esse candidato. Mostrar como a mudança de coleta chega ao usuário em uma pergunta feita a dois agentes e em um e-mail semanal.
+
+## Montagem sugerida
+
+Os tempos da coluna esquerda referem-se à versão anterior. Substituir as falas correspondentes nos blocos existentes. Inserir os dois novos blocos antes das decisões técnicas. Com 45 segundos de agentes e 35 de e-mail, a duração estimada passa a 6 min 31,5 s. Medir a duração final durante a montagem.
+
+| Posição original | Ação de edição | Evidência |
+|---|---|---|
+| 00:00 a 00:49 | Manter a pergunta sobre novidades e a distinção entre criação, primeira observação e revisão. Retirar promessas de horas economizadas sem medição. | Abertura e problema atuais |
+| 00:49 a 01:29 | Atualizar o diagrama para seis categorias, três ordenações e dois arquivos SQLite. Mostrar o MCP e o boletim saindo da Gold. | [Consultas SQL](../docs/consultas.sql) |
+| 01:29 a 01:53 | Manter o Compose principal com dois serviços. Apresentar as credenciais de e-mail e as contas de IA como opcionais. | [Instruções](../README.md) |
+| 01:53 a 02:16 | Exibir a coleta diária às 08h e o boletim às segundas-feiras às 09h, horário de São Paulo. | [Fluxos](../latex/figuras/fluxos.png) e [agenda semanal](../latex/figuras/agenda-semanal.png) |
+| 02:16 a 02:47 | Preservar o gesto de disparo real. Se usar o vídeo antigo, identificar a execução inicial antes de cortar para a coleta ampliada. Não montar duas execuções como se fossem uma só. | [Logs da coleta ampliada](../latex/figuras/logs-ampliados.png) |
+| 02:47 a 03:16 | Mostrar a diferença entre 172 itens distintos no lote e 178 no dia. Exibir o total e a coluna de duplicatas. | [Verificação no terminal](../latex/figuras/testes-ampliados.png) |
+| 03:16 a 03:43 | Manter a recuperação das falhas HTTP 429 e 503 e o encerramento após três 503. Atualizar de 11 para 19 testes. Na simulação com uma falha inicial recuperada, são 19 chamadas para concluir 18 consultas. | [Testes do fluxo](../tests/test_flow.py) |
+| 03:43 a 04:24 | Substituir a tela antiga de 60 modelos pelo caso de imagem. Destacar 11º por downloads e 1º por tendência. | [Relatório, página 5](../ModelRadar.pdf) |
+| Inserir 45 s | Mostrar as duas consultas, primeiro o Claude Code, depois o GPT no Codex. Aproximar as linhas de ferramentas e os resultados. | [Claude Code](../latex/figuras/mcp-claude.png) e [GPT no Codex](../latex/figuras/mcp-codex.png) |
+| Inserir 35 s | Mostrar a caixa com uma mensagem e abrir o boletim. Ampliar o cabeçalho e os dois primeiros destaques. | [Caixa Mailpit](../latex/figuras/caixa-mailpit.png) e [mensagem](../latex/figuras/boletim-mailpit.png) |
+| 04:24 a 05:11 | Atualizar as decisões e a conclusão. Manter nome, curso e instituição. Encerrar com o benefício para quem seleciona modelos. | [Relatório, páginas 6 a 8](../ModelRadar.pdf) |
+
+## Falas prontas para adaptar
+
+### Solução e coleta
+
+“O ModelRadar acompanha seis categorias do Hugging Face. Para cada categoria, busca até dez modelos em três listas. Uma mostra os mais baixados, outra mostra as tendências do Hub e a terceira traz os repositórios criados mais recentemente. São dezoito consultas. A Bronze preserva a resposta original. A Silver reúne os identificadores e guarda o histórico diário. A Gold calcula os indicadores em um segundo arquivo SQLite e alimenta o relatório, os agentes e o boletim.”
+
+### Demonstração e idempotência
+
+“Aqui, a coleta trouxe 172 modelos distintos. A execução anterior também tinha 172. Seis identificadores entraram na nova seleção, enquanto seis anteriores ficaram de fora. Como o histórico conserva todos os modelos vistos naquela data, o dia chegou a 178 linhas. A consulta ao banco confirma 178 identificadores diferentes e zero duplicatas.”
+
+### Descoberta no ranking
+
+“Na lista de imagens, o Qwen Image 2.1 publicado pela organização Qwen ficou em décimo primeiro lugar por downloads. Pela pontuação de tendência do Hub, ficou em primeiro, com 51 pontos. Se a equipe olhasse apenas os dez mais baixados, esse repositório passaria despercebido. A amostra também identificou 53 repositórios criados naquele dia. Para medir o crescimento dos downloads, é preciso observar o mesmo modelo em dois dias consecutivos. Essa parte foi validada com dados controlados.”
+
+### Consulta ao Claude Code e ao GPT
+
+“Fiz a mesma pergunta a dois agentes. Quais são as três tendências de imagem e qual é o tamanho dos pesos do líder? Pelo MCP, os agentes consultaram a mesma base local. No Claude Code, aparecem os parâmetros da consulta. No Codex, aparecem as duas ferramentas concluídas. Os resultados coincidiram. Qwen ficou com 51 pontos, Krea com 42 e Iris com 38. Os arquivos do líder ocupam cerca de 13,25 GiB. Para decidir se ele roda em uma placa de 16 GB, ainda é preciso considerar o consumo dos demais componentes e da execução.”
+
+### E-mail
+
+“O usuário pode escolher os assuntos do boletim sem mudar a coleta. Neste teste, selecionamos imagens, com duas tendências e duas criações recentes. A mensagem chegou por SMTP com TLS ao Mailpit, uma caixa local de testes. Ao repetir a solicitação, a caixa continuou com uma única mensagem para a semana. O cabeçalho informa que, dos sete dias consultados, apenas um tinha dados. Isso mostra o alcance real da análise.”
+
+### Decisões e encerramento
+
+“O Prefect organiza a coleta e a rotina semanal. O SQLite mantém os dados acessíveis localmente. O boletim usa regras determinísticas e funciona sem uma API de inteligência artificial. Para explorar a amostra, os agentes recebem as informações pelas ferramentas do MCP. O ganho para a equipe é descobrir um candidato, conferir a evidência e decidir o que vale testar.”
+
+## Cuidados de edição
+
+- Distinguir o repositório Qwen/Qwen-Image-2.1 de Comfy-Org/Qwen-Image-2.1. São identificadores diferentes.
+- Usar a expressão “pontuação de tendência do Hub”. Os 51 pontos não representam crescimento percentual ou qualidade.
+- Informar que a janela contém um dia real. Preservar o rótulo de exemplo controlado nas comparações de datas.
+- Identificar o recebimento como teste SMTP local no Mailpit. Os agentes foram testados em terminais reais. Não atribuir as capturas ao Gmail ou ao ChatGPT Web.
+- Manter somente e-mail e agentes como canais do usuário. Não incluir o canal de mensageria pausado.
+- Usar os prints originais, ocultar dados de sessão e nunca exibir senhas, arquivos de configuração pessoal ou conversas externas.
