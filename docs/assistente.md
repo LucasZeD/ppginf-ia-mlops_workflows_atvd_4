@@ -76,9 +76,6 @@ O fluxo `Boletim/semanal` roda às segundas-feiras às 09h de São Paulo. Por pa
 
 A reserva em `dados/config/alertas.sqlite` limita o envio a uma mensagem por semana ISO, incluindo disparos manuais e MCP. Se o SMTP falhar antes da submissão, a reserva é liberada. Se a entrega ficar incerta, conferir o servidor antes de ajustar a linha em `deliveries`. Isso evita duplicações quando a confirmação de recebimento se perde. Um envio manual nesta semana impede outro na mesma semana, mesmo após mudança das regras.
 
-
-## Escopo ativo
-
-Usar e-mail e os dois clientes MCP. O serviço Telegram permanece comentado no Compose, e as variáveis correspondentes estão comentadas no exemplo de configuração.
+## Documentação dos clientes
 
 Consultar os guias do [Codex](https://developers.openai.com/codex/mcp/) e do [Claude Code](https://code.claude.com/docs/en/mcp). Ver também o [roteiro de testes e capturas](validacao.md).

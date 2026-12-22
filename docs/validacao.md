@@ -28,7 +28,7 @@ docker compose exec runner python -m src.check
 docker run --rm --network none -e PREFECT_SERVER_ANALYTICS_ENABLED=false modelradar-runner python -m pytest -q
 ```
 
-Aguardar o registro dos fluxos antes de disparar o deployment. Acessar o Prefect na porta configurada em `.env`, 4210 na demonstração e 4200 por padrão. Em **Settings**, usar **Theme** para selecionar o tema claro. Abrir **Deployments**, selecionar o fluxo e conferir **Logs**. Os valores de uma coleta futura podem mudar.
+Aguardar o registro dos fluxos antes de disparar o deployment. Acessar o Prefect na porta configurada em `.env`, 4210 na demonstração e 4200 por padrão. Abrir **Deployments**, selecionar o fluxo e conferir **Logs**. Os valores de uma coleta futura podem mudar.
 
 ## 2. Repetir a pergunta nos dois clientes
 
@@ -98,7 +98,7 @@ Referência do [Mailpit para autenticação e TLS](https://mailpit.axllent.org/d
 
 ## 4. Capturas complementares que dependem da conta
 
-As etapas abaixo só são necessárias para comprovar recebimento externo ou mostrar as interfaces gráficas. As páginas 6 a 10 do relatório já documentam o teste local e os dois clientes de terminal.
+As etapas abaixo só são necessárias para comprovar recebimento externo ou mostrar as interfaces gráficas. As páginas 6 e 7 do relatório apresentam as consultas via MCP e o teste de entrega local.
 
 ### Caixa de e-mail pessoal
 

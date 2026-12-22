@@ -36,10 +36,10 @@ Os tempos da coluna esquerda referem-se à versão anterior. Substituir as falas
 | 02:16 a 02:47 | Preservar o gesto de disparo real. Se usar o vídeo antigo, identificar a execução inicial antes de cortar para a coleta ampliada. Não montar duas execuções como se fossem uma só. | [Logs da coleta ampliada](../latex/figuras/logs-ampliados.png) |
 | 02:47 a 03:16 | Mostrar a diferença entre 172 itens distintos no lote e 178 no dia. Exibir o total e a coluna de duplicatas. | [Verificação no terminal](../latex/figuras/testes-ampliados.png) |
 | 03:16 a 03:43 | Manter a recuperação das falhas HTTP 429 e 503 e o encerramento após três 503. Atualizar de 11 para 24 testes. Na simulação com uma falha inicial recuperada, são 19 chamadas para concluir 18 consultas. | [Testes do fluxo](../tests/test_flow.py) |
-| 03:43 a 04:24 | Substituir a tela antiga de 60 modelos pelo caso de imagem. Destacar 11º por downloads e 1º por tendência. | [Relatório, página 5](../ModelRadar.pdf) |
+| 03:43 a 04:24 | Substituir a tela antiga de 60 modelos pelo caso de imagem. Destacar o ganho de 112 modelos no último lote e o caso do 11º por downloads e 1º por tendência. | [Relatório, página 5](../ModelRadar.pdf) |
 | Inserir 45 s | Mostrar as duas consultas, primeiro o Claude Code, depois o GPT no Codex. Aproximar as linhas de ferramentas e os resultados. | [Claude Code](../latex/figuras/mcp-claude.png) e [GPT no Codex](../latex/figuras/mcp-codex.png) |
 | Inserir 35 s | Mostrar a caixa com uma mensagem e abrir o boletim. Ampliar o cabeçalho e os dois primeiros destaques. | [Caixa Mailpit](../latex/figuras/caixa-mailpit.png) e [mensagem](../latex/figuras/boletim-mailpit.png) |
-| 04:24 a 05:11 | Atualizar as decisões e a conclusão. Manter nome, curso e instituição. Encerrar com o benefício para quem seleciona modelos. | [Relatório, páginas 6 a 10](../ModelRadar.pdf) |
+| 04:24 a 05:11 | Atualizar as decisões e a conclusão. Manter nome, curso e instituição. Encerrar com o benefício para quem seleciona modelos. | [Relatório, páginas 6 a 9 e conclusão](../ModelRadar.pdf) |
 
 ## Falas prontas para adaptar
 

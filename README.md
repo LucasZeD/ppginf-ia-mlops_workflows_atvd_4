@@ -17,18 +17,18 @@ Um modelo apareceu hoje entre os mais baixados. Quando o repositório foi criado
 | Quem mais cresceu? | Aumento absoluto do contador de downloads desde o dia anterior e percentual quando a base é positiva |
 | Quais repositórios foram criados? | Data de criação informada pela fonte, separada da primeira observação local |
 
-Em 22/12/2026, [Qwen/Qwen-Image-2.1](https://huggingface.co/Qwen/Qwen-Image-2.1) liderou a tendência em imagens com 51 pontos e ficou em 11º por downloads na amostra. Selecionar apenas os dez mais baixados teria deixado esse modelo de fora.
+Em 22/12/2026, [Qwen/Qwen-Image-2.1](https://huggingface.co/Qwen/Qwen-Image-2.1) liderou a lista de tendências de imagens e ficou em 11º por downloads na amostra. Selecionar apenas os dez mais baixados teria deixado esse modelo de fora.
 
 A coleta diária e a prévia semanal funcionam sem credenciais de IA. Para ativar o e-mail e consultar a Gold no Claude Code ou no Codex, seguir o [guia de integrações](docs/assistente.md).
 
 ## Pitch em vídeo
 
-[Abrir ou baixar o pitch de 6 min 12 s](divulgation/ModelRadar.mp4). Se o navegador do repositório não exibir o vídeo, selecionar **Download raw file** ou abrir `divulgation/ModelRadar.mp4` após clonar o projeto. O MP4 contém vídeo H.264 e áudio AAC. O acesso acompanha o do repositório. A narração é sintética em português, produzida localmente com Piper. A gravação do disparo real começa em **02:34**. O vídeo e as quatro primeiras páginas do relatório documentam a versão inicial, com seis consultas. As páginas 5 a 10 mostram a ampliação para 18 consultas, os testes com os agentes e o boletim semanal, com as seis tabelas de destaques. O [texto para a nova edição do pitch](divulgation/atualizacao_pitch.md) reúne as falas e as capturas por trecho.
+[Abrir ou baixar o pitch de 6 min 12 s](divulgation/ModelRadar.mp4). Se o navegador do repositório não exibir o vídeo, selecionar **Download raw file** ou abrir `divulgation/ModelRadar.mp4` após clonar o projeto. O MP4 contém vídeo H.264 e áudio AAC. O acesso acompanha o do repositório. A narração é sintética em português, produzida localmente com Piper. A gravação do disparo real começa em **02:34**. O vídeo apresenta a primeira coleta com seis consultas. O [relatório](ModelRadar.pdf) analisa a versão atual, com 18 consultas, integração via MCP e boletim semanal.
 
 ## Executar do zero
 
 1. Clonar ou extrair o repositório. Iniciar o Docker com contêineres Linux e Compose. Abrir um terminal na pasta que contém `docker-compose.yml`. Garantir acesso à internet para obter as imagens, instalar as dependências da imagem e consultar a API pública. Não é necessário instalar Python no computador nem obter token.
-2. Se a porta 4200 estiver ocupada, criar um arquivo `.env` com a linha `PREFECT_PORT=4210` e acessar [localhost:4210](http://localhost:4210). Essa foi a configuração da demonstração. Sem o arquivo, usar [localhost:4200](http://localhost:4200).
+2. Se a porta 4200 estiver ocupada, criar um arquivo `.env` com a linha `PREFECT_PORT=4210` e acessar [localhost:4210](http://localhost:4210). Sem o arquivo, usar [localhost:4200](http://localhost:4200).
 3. Construir e iniciar os dois serviços.
 
 ```sh

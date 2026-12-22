@@ -31,251 +31,282 @@
 \newcommand{\etapa}[1]{\textcolor{verde}{\textbf{#1}}}
 \setlength{\multicolsep}{6pt}
 \raggedbottom
+\setcitestyle{numbers,square}
+\urlstyle{same}
 \begin{document}
 \begin{frontmatter}
 \maketitle
 \begin{mail}\href{mailto:lucas.zegrine@gmail.com}{lucas.zegrine@gmail.com}\end{mail}
 \begin{abstract-pt}
-Como distinguir um lançamento de uma primeira observação no catálogo? Nesta atividade, um fluxo do Prefect coleta metadados públicos em seis categorias, mantém um histórico no SQLite e gera um relatório em Markdown. A amostra inicial de 60 modelos chegou a 178 registros distintos após ampliar os filtros. Consultas no Claude Code e no Codex e um boletim recebido por SMTP permitiram conferir os resultados.
+Um modelo que aparece hoje entre os mais baixados pode ter sido criado há meses. O ModelRadar distingue a criação de um repositório, sua primeira observação e as revisões posteriores. O Prefect coordena 18 consultas diárias ao Hugging Face e a consolidação dos metadados em SQLite. No último lote de 22/12/2026, a inclusão de tendências e criações recentes ampliou a cobertura de 60 para 172 modelos. O histórico diário reuniu 178 identificadores únicos. A validação incluiu falhas simuladas, consultas em dois clientes MCP e entrega de um boletim por e-mail em ambiente local.
 \end{abstract-pt}
 \begin{abstract-en}
-A Prefect workflow collects public metadata for six model categories, stores daily observations in SQLite and produces a Markdown report. Expanding the filters increased the daily sample from 60 to 178 distinct models. The exercise verifies results through Claude Code, Codex and a local SMTP inbox.
+A model entering a download ranking today may have been created months ago. ModelRadar distinguishes repository creation, first observation and subsequent revisions. Prefect orchestrates 18 daily queries to the Hugging Face Hub and stores metadata in SQLite. In the last batch on December 22, 2026, adding trending and recently created repositories increased coverage from 60 to 172 models. The daily history contained 178 distinct identifiers. Tests included simulated failures, queries from two MCP clients and delivery to a local email inbox.
 \end{abstract-en}
 \begin{pchaves}Orquestração, Prefect, idempotência, catálogo de modelos\end{pchaves}
 \begin{keywords}Workflow orchestration, Prefect, idempotency, model catalog\end{keywords}
 \end{frontmatter}
 
-\section{Definir a pergunta da aula}
-Suponha que uma equipe procure um modelo para transcrever entrevistas. Ao consultar o catálogo hoje, encontra um nome que não estava na lista de ontem. O modelo pode ser antigo e ter acabado de entrar entre os dez mais baixados. Como verificar a diferença?
+\section{Definição do problema}
+Uma equipe que escolhe modelos para transcrever entrevistas precisa saber se surgiu uma alternativa ou se um modelo conhecido ganhou visibilidade. Uma lista ordenada por downloads mostra quais repositórios acumulam mais acessos segundo a contagem do Hub. Sozinha, essa lista não explica quando um modelo apareceu nem o que mudou.
 
-O exercício consiste em separar três acontecimentos. O campo \texttt{createdAt} registra a criação do repositório na fonte. O campo \texttt{first\_seen} registra a primeira observação local. Uma mudança de \texttt{sha} indica outra revisão do repositório. A revisão, por si só, não identifica qual arquivo mudou.
+O ModelRadar registra três eventos distintos. O campo \texttt{createdAt} indica quando o autor criou o repositório. O campo local \texttt{first\_seen} marca a primeira coleta que o encontrou. Uma mudança de \texttt{sha} sinaliza outra revisão, que pode corresponder até a uma alteração na documentação.
 
-\subsection{Delimitar a consulta}
-Acessar o \href{https://huggingface.co/tasks}{catálogo de tarefas} e localizar geração de texto, reconhecimento de fala, síntese de voz, perguntas sobre documentos, geração de imagens e geração de vídeos. Para cada tarefa, coletar até dez resultados em ordem decrescente de downloads. A consulta de documentos seleciona modelos que respondem a perguntas sobre páginas. Seu alcance difere do reconhecimento óptico de caracteres em geral.
+\subsection{Origem dos dados}
+O catálogo de tarefas do Hugging Face está disponível em \mbox{\url{https://huggingface.co/tasks}}. A consulta ao catálogo permitiu associar cada aplicação ao valor aceito pelo filtro \texttt{pipeline\_tag} da API~\citep{tasks}.
 
-\subsection{Antecipar o resultado}
-Com seis filtros e dez itens, uma rodada retorna no máximo 60 registros antes da deduplicação. Se um identificador aparecer em duas categorias, contabilizá-lo uma vez no total e mantê-lo nas duas listas. Repetir a coleta com os mesmos identificadores deve conservar a quantidade de linhas do dia.
+\begin{center}
+\footnotesize\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+\textbf{Aplicação} & \textbf{Identificador da tarefa}\\
+\midrule
+Geração de texto & \texttt{text-generation}\\
+Transcrição de fala & \texttt{automatic-speech-recognition}\\
+Síntese de voz & \texttt{text-to-speech}\\
+Documentos & \texttt{document-question-answering}\\
+Geração de imagens & \texttt{text-to-image}\\
+Geração de vídeos & \texttt{text-to-video}\\
+\bottomrule
+\end{tabular*}
+\end{center}
 
-\subsection{Registrar a hipótese}
-Anotar separadamente o número de execuções do fluxo e o total de observações no banco. Se o fluxo rodar quatro vezes sem mudança nos identificadores, esperar quatro registros no Prefect e apenas uma linha por modelo na data.
+A separação por tarefa evita comparar diretamente modelos de finalidades diferentes. No caso das entrevistas, o interesse recai sobre a transcrição da fala. A síntese de voz faz o caminho inverso.
 
 \newpage
-\section{Preparar o ambiente}
-Instalar Docker com Compose e iniciar o mecanismo de contêineres Linux. Abrir um terminal no diretório que contém \texttt{docker-compose.yml}. A construção requer internet. A consulta pública dispensa token.
+\section{Estratégia de coleta}
+A API pública do Hugging Face recebe requisições HTTP \texttt{GET} em \mbox{\url{https://huggingface.co/api/models}}~\citep{api,hfapi}. O catálogo fornece os nomes das tarefas e a API devolve os metadados em JSON. Assim, o monitoramento dispensa a transferência dos pesos.
 
-\begin{lstlisting}
-docker compose up --build -d
-docker compose ps
-docker compose logs runner
+\subsection{Parâmetros da consulta}
+O campo \texttt{pipeline\_tag} restringe a busca aos modelos da tarefa escolhida. A aplicação alterna o parâmetro \texttt{sort} entre \texttt{downloads}, \texttt{trendingScore} e \texttt{createdAt} para identificar popularidade, tendência e data de criação. A direção decrescente (\texttt{direction=-1}) coloca os maiores valores ou as datas mais recentes no início de cada lista.
+
+Na consulta de transcrição, a combinação abaixo seleciona os dez repositórios de criação mais recente. Esse filtro inclui modelos que ainda acumulam poucos acessos.
+
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily]
+pipeline_tag=automatic-speech-recognition
+sort=createdAt
+direction=-1
+limit=10
 \end{lstlisting}
 
-O primeiro comando constrói a imagem e inicia dois serviços em segundo plano. No segundo, conferir se \texttt{prefect-server} exibe \texttt{healthy}. No terceiro, procurar o nome \texttt{ModelRadar/diario}. O registro pode levar alguns segundos após a inicialização.
+O limite de dez resultados por lista restringe o volume a \(6 \times 3 \times 10 = 180\) ocorrências por lote. O parâmetro \texttt{expand} solicita os campos necessários para comparar datas, revisões, curtidas, downloads, características e tamanho dos arquivos.
 
-\subsection{Entender os dois serviços}
-O servidor expõe a interface e a API. O próprio Prefect conserva os estados das execuções em volume separado. O \textit{runner} aguarda a verificação de saúde da API e registra o fluxo com \texttt{serve}. Os dois utilizam Prefect 3.7.6 e Python 3.12.
-
-A aplicação mantém os dados no diretório local \texttt{dados/}. Essa escolha permite abrir o relatório sem entrar no contêiner. Como há apenas um processo gravando por vez, o SQLite atende ao volume do exercício e dispensa outro serviço.
-
-\subsection{Acessar o painel}
-Abrir \url{http://localhost:4200}. Nesta prática, outro projeto ocupava a porta padrão. Para reproduzir essa condição, definir \texttt{PREFECT\_PORT=4210} no arquivo \texttt{.env} antes da inicialização e abrir \url{http://localhost:4210}.
-
-Para encerrar a prática, executar \texttt{docker compose down}. Os dados locais permanecem disponíveis para a aula seguinte.
+\subsection{Interpretação dos indicadores}
+O Hub contabiliza acessos a arquivos que variam conforme a biblioteca~\citep{stats}. O contador de downloads ajuda a selecionar candidatos, mas não informa quantas pessoas usaram o modelo. A tendência representa a ordenação fornecida pelo Hub. Já a alta diária depende de duas medições locais consecutivas.
 
 \onecolumn
-\section{Disparar e acompanhar uma coleta}
-Em \textbf{Settings}, selecionar o tema claro. Abrir \textbf{Deployments}, escolher \textbf{diario} e localizar a próxima execução. Na Figura~1, verificar o agendamento para 23/12/2026 às 8h e o limite de uma execução simultânea. O painel foi consultado após a ampliação. Para examinar as três tarefas da versão inicial, abrir a execução \texttt{fancy-jacamar}.
+\section{Arquitetura e orquestração}
+O Docker Compose reúne o servidor Prefect e o executor dos fluxos na mesma rede~\citep{compose}. Essa separação permite recriar os contêineres sem perder os estados do orquestrador ou as observações dos modelos. O servidor mantém os estados em um volume próprio. O executor grava os dados em \texttt{dados/}, diretório compartilhado com a máquina local.
 
-\captura{.80}{369 400 0 0}{agenda}{Agenda diária do Prefect em tema claro. A coluna à direita apresenta o estado Ready e o limite de concorrência igual a um.}
+\subsection{Comunicação entre os serviços}
+O executor usa \texttt{PREFECT\_API\_URL} com o endereço interno \url{http://prefect-server:4200/api}. O nome do serviço é resolvido na rede do Compose. A verificação de saúde em \texttt{/api/health} evita registrar os fluxos antes que a API esteja pronta. Na máquina local, a interface fica disponível em \url{http://localhost:4200}. No ensaio, o mapeamento \texttt{PREFECT\_PORT=4210} evitou um conflito de porta sem alterar o endereço interno.
 
-\begin{multicols}{2}
-\subsection{Escolher os parâmetros}
-Para repetir a prática, selecionar \textbf{Run}, depois \textbf{Quick run} e, na notificação, \textbf{View run}. Para reduzir o volume, usar \textbf{Custom run} e alterar \texttt{limit} entre 1 e 100. Deixar \texttt{reference\_date} em branco para obter a data UTC da execução.
-\columnbreak
-\subsection{Interpretar os estados}
-Aguardar a transição de \textit{Scheduled} para \textit{Running} e, por fim, \textit{Completed}. Abrir \textbf{Task Runs}. Na Figura~2, seguir as setas do gráfico em ordem de execução. A lista inferior apresenta primeiro a última tarefa concluída.
-\end{multicols}
+\captura{.89}{375 845 0 0}{fluxos}{Fluxos diário e semanal registrados no Prefect. O estado \textit{Ready} indica que o executor está disponível.}
 
-\captura{.68}{369 30 0 0}{tarefas}{Execução \texttt{fancy-jacamar}. As três tarefas terminaram com sucesso. A Bronze executou as consultas externas.}
+\subsection{Agendamento e concorrência}
+A escolha do Prefect permitiu definir em Python a dependência entre tarefas, a agenda e o tratamento de falhas. A função \texttt{serve} executa os fluxos em processos locais~\citep{serve}. A coleta \texttt{ModelRadar/diario} usa a expressão \texttt{0 8 * * *}. O fluxo \texttt{Boletim/semanal} usa \texttt{0 9 * * 1}. Ambos seguem o fuso \texttt{America/Sao\_Paulo}. O intervalo de uma hora permite que a edição de segunda-feira incorpore a coleta das 8h quando ela termina com sucesso.
 
-\clearpage
-\section{Rastrear o caminho dos dados}
-Na aba \textbf{Logs}, rolar até a última mensagem e identificar a referência UTC. A chave para acompanhar o lote é a mesma data nas três camadas. Comparar as quantidades da Figura~3 com o conteúdo gravado em disco.
+\captura{.80}{369 400 0 0}{agenda}{Agenda diária das 8h e limite de uma execução simultânea. Cada disparo mantém seu próprio registro.}
 
-\captura{.90}{370 0 0 159}{logs}{Seis consultas com dez itens por tarefa, 60 modelos distintos persistidos e 60 processados na camada analítica.}
-
-\begin{multicols}{2}
-\subsection{Bronze: preservar a fonte}
-Abrir \texttt{dados/bronze/2026-12-22.json}. Localizar o bloco \texttt{text-generation} e conferir o campo \texttt{id} do primeiro objeto. O cliente HTTP solicita somente metadados, com tempo limite de 20 segundos por operação. Para evitar publicar uma coleta incompleta, validar as seis respostas antes de substituir o arquivo.
-
-\subsection{Silver: consolidar os registros}
-Abrir \texttt{src/silver.py} e acompanhar a função \texttt{normalize}. Reunir os registros por identificador e conservar suas categorias. Manter os contadores desconhecidos como nulos. Atribuir zero a uma métrica ausente criaria uma queda artificial na comparação entre dias.
-
-A tabela \texttt{models} registra o estado mais recente. A tabela \texttt{model\_snapshots} contém uma linha por modelo e data. As duas gravações fazem parte da mesma transação. Ao repetir uma chave, o comando \texttt{UPSERT} atualiza os valores.
-\columnbreak
-\subsection{Gold: interpretar a comparação}
-Abrir \texttt{dados/gold/2026-12-22.md}. A etapa Gold recupera a última observação anterior de cada modelo, mesmo quando há lacunas no histórico. Os contadores determinam a classificação por downloads e o desempate por curtidas. O identificador resolve empates restantes.
-
-\subsection{Exercício com duas datas}
-Para verificar o cálculo sem esperar o dia seguinte, examinar o teste \texttt{test\_nova\_data\_e\_retorno\_apos\_ausencia}. Em 03/04, o modelo de teste \texttt{lab/alpha} registra 14 downloads. Ele sai da amostra em 04/04 e retorna com 16 em 05/04. O cálculo correto é \(16-14=2\). A revisão também muda de \texttt{a} para \texttt{b}.
-
-A amostra é controlada. Informar uma data passada no painel apenas altera a referência de gravação. A API continua retornando o catálogo consultado naquele instante.
-\end{multicols}
-
-\medskip
-\noindent\etapa{Ponto de verificação.} Reduzir o limite na segunda rodada do mesmo dia pode produzir menos itens no JSON do que no relatório. O JSON guarda o último lote completo. O histórico diário reúne os modelos observados ao longo da data, com a leitura mais recente de cada identificador. A ausência de um modelo no último lote não apaga a observação anterior.
+\noindent\etapa{Controle de escrita.} O limite global de um fluxo por vez impede que o boletim programado consulte os dados durante uma coleta do mesmo executor. O limite individual também evita sobrepor disparos do mesmo fluxo. As agendas são independentes. Se a coleta falhar, a cobertura do boletim informa quantos dias têm registros disponíveis.
 
 \clearpage
-\section{Conferir a saída e testar as garantias}
-Na prévia do Markdown, verificar a cobertura e abrir o primeiro link do ranking de texto. Na coleta de 22/12/2026, \texttt{openai-community/gpt2} apresentou 28.017.476 downloads e 3.811 curtidas. Conferir esses dois campos no JSON do mesmo dia. Os valores publicados no Hub podem mudar após a execução.
+\section{Preparação dos dados e persistência}
+Cada tarefa recebe como entrada o resultado da anterior. A Bronze entrega o caminho do JSON validado, a Silver devolve o caminho do banco histórico e a Gold produz indicadores e um relatório diário. Essa sequência permite localizar a origem de uma divergência entre a resposta da API e a consulta do usuário.
 
-\captura{.95}{36 57 36 0}{gold}{Prévia do relatório Gold gerado pela coleta real. A primeira data estabelece a linha de base para as comparações futuras.}
+\subsection{Bronze e integridade do lote}
+O cliente HTTPX usa um limite de 20 segundos por operação de rede. Cada resposta deve conter de um a dez itens na configuração padrão, todos com identificadores válidos. Somente depois de validar as 18 respostas a aplicação grava um arquivo temporário e substitui o JSON da data em \texttt{dados/bronze/}. Uma falha de coleta preserva o último lote completo. A data de referência é fixada em UTC no início do fluxo para impedir uma troca de dia entre as tarefas.
 
-\subsection{Repetir e verificar a persistência}
-Executar os dois primeiros comandos após o registro do fluxo. Recriar os serviços com o terceiro, aguardar o estado \texttt{healthy} e repetir a consulta. O último comando executa a suíte automatizada em diretórios temporários.
-\begin{lstlisting}
-docker compose exec runner prefect deployment run ModelRadar/diario --watch
-docker compose exec runner python -m src.check
-docker compose up --force-recreate -d
-docker compose exec runner python -m pytest -q
-\end{lstlisting}
+\captura{.76}{392 30 12 506}{logs-ampliados}{Final da execução \texttt{nickel-sparrow}. Os três filtros de vídeo retornaram dez itens cada. A Silver consolidou 172 modelos do lote e a Gold processou 178 registros do dia.}
 
-\begin{center}
-\small
-\begin{tabular}{@{}p{.31\linewidth}p{.62\linewidth}@{}}
+\subsection{Silver e identidade dos modelos}
+Um repositório pode aparecer nas três listas. A Silver agrupa as ocorrências pelo identificador completo, preserva as categorias associadas e mantém valores ausentes como nulos. Atribuir zero a uma contagem desconhecida produziria uma queda artificial. O banco \texttt{dados/silver/radar.sqlite} contém duas tabelas.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.24\linewidth}p{.27\linewidth}p{.43\linewidth}@{}}
 \toprule
-\textbf{Verificação} & \textbf{Resultado observado}\\
+\textbf{Tabela} & \textbf{Chave} & \textbf{Finalidade}\\
 \midrule
-Primeira coleta e três repetições & 60 linhas, 60 identificadores distintos e nenhuma duplicata na data.\\
-Recriação dos serviços & Quatro execuções preservadas. Banco, JSON e Markdown com os mesmos hashes SHA-256 antes e depois.\\
-Falha HTTP 503 ou 429 transitória & Uma tentativa adicional seguida de sucesso. Sete consultas para seis tarefas do catálogo.\\
-Três respostas HTTP 503 & Estado \texttt{Failed}, com preservação do arquivo anterior e sem nova saída Gold.\\
-HTTP 400 ou lista vazia & Interrupção na primeira tentativa e registro de falha.\\
-Testes sem rede & 11 testes aprovados em 15,56 segundos, com servidor Prefect temporário.\\
+\texttt{models} & Identificador do modelo & Preservar primeira e última observação e os metadados mais recentes.\\[4pt]
+\texttt{model\_snapshots} & Identificador e data UTC & Manter uma leitura por dia para comparar contadores e revisões.\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\subsection{Conclusão}
-A repetição da mesma data permitiu distinguir o número de execuções do número de observações. As falhas controladas demonstraram quando repetir uma consulta e quando interromper a publicação. Os rankings ajudam a selecionar modelos para investigação. Popularidade, por si só, não determina qualidade, consumo de memória ou adequação a uma tarefa.
+\noindent O SQLite atende ao volume local e dispensa outro serviço. As duas tabelas são atualizadas na mesma transação. Quando a chave já existe, o \texttt{UPSERT} atualiza a observação correspondente~\citep{upsert}. Assim, a repetição da mesma entrada preserva a quantidade de linhas e uma leitura diferente pode atualizar os valores.
 
-\smallskip
-\noindent\etapa{Leitura técnica.}
-\href{https://huggingface.co/docs/huggingface_hub/en/package_reference/hf_api}{Hugging Face, filtros de modelos} \enspace | \enspace
-\href{https://docs.prefect.io/v3/how-to-guides/deployment_infra/run-flows-in-local-processes}{Prefect, execução local} \enspace | \enspace
-\href{https://www.sqlite.org/lang_upsert.html}{SQLite, UPSERT}.
+\subsection{Gold e cálculo dos indicadores}
+A Gold abre \texttt{dados/gold/radar.sqlite} e anexa o banco histórico com \texttt{ATTACH DATABASE}~\citep{attach}. O nome \texttt{silver} identifica a origem durante a conexão. A tabela \texttt{indicadores} é recalculada em uma transação, inclusive quando chega uma data retroativa. As visões de tendências, crescimento e lançamentos alimentam as consultas. O relatório diário em Markdown associa cada leitura à última observação anterior do modelo, mesmo após uma lacuna.
+
+\noindent\etapa{Diferença entre histórico e alta diária.} Em um teste, o mesmo modelo registrou 14 downloads em 03/04 e 16 em 05/04, sem observação no dia 04/04. O relatório indicou uma diferença de dois downloads desde a leitura anterior. A ausência do dia intermediário impediu atribuir essa diferença a um único dia.
+
 \clearpage
-\section{Ampliar a coleta e acompanhar tendências}
-As páginas anteriores documentam a execução original, com seis consultas ordenadas por downloads. Na segunda etapa da atividade, investigar um problema dessa seleção. Se um repositório acaba de ser criado, como encontrá-lo antes que alcance o grupo dos mais baixados?
+\section{Validação do fluxo e tratamento de falhas}
+O ensaio combinou execuções com a API pública e respostas HTTP controladas. A coleta real permitiu testar a integração das três tarefas. As respostas simuladas permitiram provocar indisponibilidade, limitação de acesso e dados inválidos sem depender de incidentes externos.
 
-\subsection{Comparar três recortes}
-Executar novamente o fluxo diário. Para cada categoria, a Bronze agora solicita três listas de até dez resultados. Localizar no JSON o campo \texttt{samples} e comparar os identificadores nas listas de downloads, tendência e criação. No dia 22/12/2026, os dois lotes ampliados tiveram 172 identificadores distintos cada. O segundo acrescentou seis identificadores ao conjunto do primeiro. A Silver terminou o dia observado com 178 registros únicos e nenhuma duplicata.
+\begin{multicols}{2}
+\raggedcolumns
+\subsection{Critério de repetição}
+As tarefas Silver e Gold dependem de um lote válido. Por isso, a política de repetição se concentra na Bronze, ponto de contato com a API externa. Uma falha de rede nessa etapa pode desaparecer sem intervenção.
 
+A Bronze admite duas novas tentativas, com esperas de 3 e 10 segundos. A função de decisão configurada no Prefect limita a repetição a falhas de transporte, HTTP 408, 429 ou 5xx~\citep{retry}. Uma requisição inválida precisa de correção na origem. Repeti-la sem mudança só acrescentaria tráfego.
+
+Nos testes, as esperas foram reduzidas a zero, mantendo o mesmo critério de repetição. Como a unidade de recuperação é o lote, uma falha na primeira consulta seguida de sucesso exigiu 19 chamadas para completar 18 consultas válidas.
+
+Quando o lote falha, o Prefect identifica a tarefa que interrompeu o fluxo. O estado final e a referência UTC distinguem uma execução malsucedida dos arquivos válidos de uma rodada anterior.
+
+\columnbreak
+\subsection{Dependência entre as tarefas}
+\captura{.97}{369 30 0 0}{tarefas}{Execução \texttt{fancy-jacamar}. As três tarefas terminaram no estado \textit{Completed}.}
+\end{multicols}
+
+\subsection{Resultados dos testes controlados}
 \begin{center}
-\renewcommand{\arraystretch}{1.22}
-\small
-\begin{tabular}{@{}p{.24\linewidth}p{.29\linewidth}p{.40\linewidth}@{}}
+\small\renewcommand{\arraystretch}{1.26}
+\begin{tabular}{@{}p{.31\linewidth}p{.64\linewidth}@{}}
 \toprule
-\textbf{Pergunta} & \textbf{Medida} & \textbf{Resultado na validação}\\
+\textbf{Condição de teste} & \textbf{Comportamento observado}\\
 \midrule
-Quem já é popular? & Downloads do Hub & Classificação por categoria na amostra diária.\\
-Quem está em alta? & \texttt{trendingScore} positivo & 89 registros com pontuação positiva.\\
-Quem cresceu mais? & Diferença entre dois dias consecutivos & Sem par de datas reais. Nos testes, de 10 para 30 downloads, a alta foi de 20 ou 200\%.\\
-Quem chegou agora? & Criação do repositório na data observada & 53 registros criados no dia. A publicação pública pode ter ocorrido em outra data.\\
+HTTP 429 ou 503 seguido de 200 & O Prefect repetiu a tarefa e o fluxo terminou com sucesso.\\
+Três respostas HTTP 503 & O fluxo terminou em \textit{Failed}. O JSON anterior permaneceu intacto e as tarefas seguintes não produziram novas saídas.\\
+HTTP 400 ou lista vazia & A primeira tentativa encerrou a coleta e preservou o lote anterior.\\
+Mesma chave na mesma data & A nova leitura atualizou a observação sem duplicá-la.\\
+Lacuna entre observações & A comparação histórica permaneceu disponível. A medida de alta diária ficou ausente até existir um par de dias consecutivos.\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\subsection{Consultar Silver e Gold na mesma conexão}
-A Bronze conserva o JSON original. A Silver mantém o histórico em \texttt{dados/silver/radar.sqlite}. A Gold usa outro arquivo SQLite com indicadores por tarefa, modelo e dia. Para relacionar os dados, abrir uma conexão SQLite em memória na raiz do projeto e executar os comandos abaixo. Os nomes das camadas são locais à conexão.
+\subsection{Persistência e idempotência}
+O teste de persistência usou uma amostra inicial de 60 modelos. Após a recriação dos serviços, o Prefect conservou as quatro execuções e os arquivos SQLite, JSON e Markdown mantiveram os mesmos hashes SHA-256. A suíte ampliada executou em um contêiner sem rede externa com um servidor Prefect temporário. Os 24 testes passaram. A consulta de integridade encontrou 178 observações para 178 identificadores na data.
+
+\captura{.78}{0 0 0 0}{testes-ampliados}{Integridade da Gold e da Silver e resultado da suíte automatizada. A contagem de duplicatas foi zero.}
+
+\clearpage
+\section{Resultados da coleta e limites da amostra}
+Em 22/12/2026, a seleção por downloads retornou dez modelos por tarefa. Para medir quanto essa escolha restringia a descoberta, foram comparados os identificadores das três listas no mesmo lote. A coluna de tendências conta apenas os modelos ausentes da lista de downloads. A coluna de criação conta apenas os que ainda não tinham aparecido nas outras duas.
+
+\subsection{Contribuição de cada filtro}
+\begin{center}
+\small\renewcommand{\arraystretch}{1.22}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\textbf{Categoria} & \textbf{Downloads} & \textbf{Adições} & \textbf{Adições} & \textbf{Únicos} & \textbf{Únicos}\\
+ & \textbf{(base)} & \textbf{por tendência} & \textbf{por criação} & \textbf{no lote} & \textbf{no dia}\\
+\midrule
+Geração de texto & 10 & 10 & 10 & 30 & 35\\
+Reconhecimento de fala & 10 & 8 & 10 & 28 & 29\\
+Síntese de voz & 10 & 8 & 10 & 28 & 28\\
+Perguntas sobre documentos & 10 & 7 & 10 & 27 & 27\\
+Geração de imagens & 10 & 9 & 10 & 29 & 29\\
+Geração de vídeos & 10 & 10 & 10 & 30 & 30\\
+\midrule
+\textbf{Total} & \textbf{60} & \textbf{52} & \textbf{60} & \textbf{172} & \textbf{178}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\noindent Das 180 ocorrências, oito apareceram tanto na seleção por downloads quanto na de tendências. As três consultas por tarefa reuniram 172 identificadores distintos. Os dois filtros adicionais revelaram 112 candidatos que teriam ficado fora da seleção por downloads. O ganho mede a cobertura desta amostra. O limite de dez itens por lista ainda permite que lançamentos escapem entre coletas.
+
+\begin{center}
+\small
+\begin{tabular}{@{}l@{\hspace{1em}}l@{\hspace{.8em}}r@{}}
+\textbf{Seleção acumulada} & \textbf{Modelos distintos no último lote} & \textbf{Total}\\[5pt]
+Downloads & \textcolor{marinho}{\rule{.17\linewidth}{9pt}} & 60\\[3pt]
+Com tendências & \textcolor{marinho}{\rule{.17\linewidth}{9pt}}\textcolor{verde}{\rule{.1473\linewidth}{9pt}} & 112\\[3pt]
+Com tendências e criações & \textcolor{marinho}{\rule{.17\linewidth}{9pt}}\textcolor{verde}{\rule{.1473\linewidth}{9pt}}\textcolor[HTML]{B76B22}{\rule{.17\linewidth}{9pt}} & 172\\
+\end{tabular}
+\end{center}
+
+\subsection{Por que o histórico tem mais modelos que o lote?}
+As execuções \texttt{attentive-kittiwake} e \texttt{nickel-sparrow} trouxeram 172 modelos cada. Seis identificadores do segundo lote eram novos no dia. Outros seis, observados anteriormente, saíram da seleção. O JSON representa o último lote completo. A Silver conserva a leitura mais recente de cada modelo visto no dia, inclusive os cinco de texto e o de reconhecimento de fala que saíram do último lote. Essa diferença explica os 178 registros sem duplicatas.
+
+\subsection{Quando a tendência antecipa uma descoberta}
+O repositório \url{https://huggingface.co/Qwen/Qwen-Image-2.1} ocupava o 11º lugar por downloads na amostra de imagens, com 357.265, e o primeiro lugar por tendência. Sua criação ocorreu em 14/09/2026. Assim, a presença na lista de tendências em dezembro chamou atenção para um modelo já existente. O repositório de nome semelhante da organização Comfy-Org ocupava a primeira posição por downloads e foi contabilizado separadamente.
+
+\subsection{O que significa crescimento diário?}
+O cálculo usa a diferença \(\Delta D = D_t-D_{t-1}\) entre contadores do mesmo modelo em dias UTC consecutivos. Quando o valor anterior é positivo, a variação relativa é \(100\,\Delta D/D_{t-1}\). No teste controlado, o contador passou de 10 para 30, uma alta de 20 ou 200\%. Com base zero, o sistema informa a diferença absoluta e omite a taxa.
+
+A coleta real cobriu apenas um dia. Foi possível identificar 53 repositórios criados naquela data, mas ainda não havia uma segunda medição diária para estimar crescimento. A criação do repositório também pode anteceder a disponibilização pública dos pesos.
+
+\clearpage
+\section{Consultas ao catálogo por meio do MCP}
+O Model Context Protocol (MCP) permite que um cliente de IA solicite operações ao ModelRadar. A ferramenta \texttt{destaques} consulta a Gold em modo de leitura e devolve os cinco modelos mais baixados de cada tarefa. A ordenação ocorre no SQLite. O cliente recebe os resultados para explicar os diferenciais com base nas características registradas pelo Hub.
+
+\subsection{Configuração e finalidade dos parâmetros}
+O arquivo \texttt{.mcp.json} identifica o servidor local como \texttt{modelradar} no Claude Code. No Codex, essa definição fica na seção \texttt{mcp\_servers.modelradar} de \texttt{.codex/config.toml}. Nos dois clientes, o campo \texttt{command} define o executável \texttt{docker} e a lista \texttt{args} fornece os argumentos que compõem a chamada abaixo~\citep{mcp,claude,codex}.
 
 \begin{lstlisting}
-ATTACH DATABASE 'dados/silver/radar.sqlite' AS silver;
-ATTACH DATABASE 'dados/gold/radar.sqlite' AS gold;
-SELECT g.model_id, g.downloads, g.likes, s.first_seen
-FROM gold.tendencias g JOIN silver.models s USING (model_id)
-WHERE g.category = 'text-to-image'
-ORDER BY g.reference_date DESC, g.trending_score DESC LIMIT 3;
+docker exec -i modelradar-runner-1 python -m src.mcp_server
 \end{lstlisting}
 
-\noindent\etapa{Por que ampliar a busca?} Na categoria de imagens, o repositório \texttt{Qwen/Qwen-Image-2.1} ocupou o 11º lugar por downloads na amostra, com 357.265, e o primeiro por tendência. Uma seleção restrita aos dez mais baixados teria deixado esse candidato de fora. O identificador da organização faz diferença. O repositório \texttt{Comfy-Org/Qwen-Image-2.1} é outro registro.
+O subcomando \texttt{exec} inicia o servidor dentro do executor ativo e \texttt{-i} mantém a entrada padrão aberta. O transporte \texttt{stdio} permite trocar mensagens com o processo no contêiner sem publicar uma porta MCP. A opção \texttt{-m} carrega o módulo no ambiente que já contém as dependências e os dados. A consulta aos provedores pode consumir a cota de cada conta e transmite os metadados selecionados.
 
-\begin{multicols}{2}
-\subsection{Interpretar a memória}
-Na consulta de imagem, o modelo \texttt{Qwen/Qwen-Image-2.1} apresentou arquivos SafeTensors de aproximadamente 13,25 GiB. Dividir os bytes informados por \(2^{30}\) para reproduzir o valor. Uma placa de 16 GB ainda precisa acomodar componentes adicionais, ativações e memória temporária. O tamanho dos arquivos não confirma a viabilidade da execução.
+\subsection{Pergunta e comparação dos resultados}
+O ensaio restringiu cada cliente à ferramenta \texttt{destaques}. Ambos receberam a mesma pergunta sobre os cinco modelos mais baixados de cada categoria, com diferencial, downloads, curtidas, tamanho e link. A janela de sete dias terminou em 22/12/2026, única data com dados. A pergunta integral e as respostas foram preservadas em \texttt{docs/testes/}.
 
-\subsection{Personalizar a seleção}
-Solicitar ao cliente MCP que mantenha apenas tendências e lançamentos de imagem. Conferir a prévia antes de autorizar o envio. Para limitar o boletim, escolher a categoria \texttt{imagem} e os indicadores \texttt{tendencias} e \texttt{lancamentos}. A configuração preserva a coleta das outras categorias.
-\columnbreak
-\subsection{Conferir o boletim semanal}
-Gerar uma prévia com o comando a seguir.
-\begin{lstlisting}[basicstyle=\fontsize{7}{9}\ttfamily]
-docker compose exec runner python -m src.briefing
-\end{lstlisting}
-Abrir a prévia HTML ou o texto na Gold. O boletim informa quantos dias foram observados na janela de sete dias. A agenda padrão é segunda-feira às 9h em São Paulo. A entrega por e-mail exige configuração local.
+\captura{.94}{0 0 0 0}{mcp-claude}{Claude Code. A consulta retornou 28.017.476 downloads e 3.811 curtidas para o primeiro modelo de texto.}
 
-\subsection{Delimitar a validação}
-Os 24 testes passaram sem rede. A etapa seguinte documenta separadamente as consultas reais no Claude Code e no Codex e a entrega por SMTP em caixa local. Para configurar os clientes, consultar \texttt{docs/assistente.md}.
-\end{multicols}
+\captura{.94}{0 0 0 0}{mcp-codex}{GPT no Codex. Os cinco modelos de texto aparecem na mesma ordem. Os diferenciais refletem os metadados disponíveis.}
 
-\noindent\etapa{Limite da amostra.} Mais de dez criações entre duas consultas de uma categoria podem deixar repositórios de fora. Para aprofundar a busca, aumentar o limite por filtro ou reduzir o intervalo entre coletas.
-\clearpage
-\section{Conferir as execuções da versão ampliada}
-Abrir \textbf{Deployments} no Prefect. Identificar \texttt{ModelRadar/diario}, responsável pela atualização às 8h, e \texttt{Boletim/semanal}, agendado para segunda-feira às 9h, no horário de São Paulo. As duas rotinas compartilham o mesmo executor. Para consultar as regras sem enviar mensagens, manter \texttt{RADAR\_EMAIL=0} no ambiente principal.
+\noindent O script \texttt{conferir\_respostas.py} comparou categoria, posição, identificador, URL, contadores, tamanho e origem da medida. A verificação automática do diferencial restringiu-se à presença do texto. A concordância dos campos objetivos mede a fidelidade à Gold.
 
-\captura{.79}{375 845 0 0}{fluxos}{Painel do Prefect. O estado \textit{Ready} indica que o executor está disponível para os dois fluxos.}
-
-\subsection{Verificar as consultas e a consolidação}
-Selecionar a execução \texttt{nickel-sparrow} e abrir \textbf{Logs}. Na categoria de vídeos, localizar as consultas por downloads, tendência e criação. Ao final do lote, comparar os totais das duas últimas tarefas. A Silver gravou os 172 identificadores do lote e a Gold consultou os 178 identificadores registrados na data.
-
-\captura{.80}{392 30 12 506}{logs-ampliados}{Trecho final do registro de 22/12/2026. Cada ordenação trouxe dez itens na categoria de vídeos.}
-
-\subsection{Excluir a hipótese de duplicação}
-Executar a consulta de integridade e a suíte no contêiner isolado. No dia examinado, o total de observações coincide com a contagem de identificadores distintos. Os seis itens adicionais pertenciam ao lote anterior e continuaram no histórico.
-
-\captura{.74}{0 0 0 0}{testes-ampliados}{Integridade dos dois bancos, zero duplicatas e 24 testes aprovados com a rede do contêiner desativada.}
+\captura{.58}{0 0 0 0}{conferencia}{Cada cliente devolveu 30 linhas compatíveis com a base de referência.}
 
 \clearpage
-\section{Testar a mesma pergunta em dois provedores}
-Com a coleta concluída, executar \texttt{docker compose exec runner python -m src.sizes}. O comando complementa os tamanhos ausentes com o inventário de arquivos da revisão coletada. Não há transferência de pesos. Abrir o Claude Code e o Codex com acesso somente à ferramenta \texttt{destaques} do servidor MCP local.
+\section{Boletim semanal e preferências do usuário}
+Uma consulta interativa atende a uma pergunta pontual. O boletim atende à necessidade de acompanhar uma tarefa sem repetir a pergunta toda semana. A seleção usa dados locais e regras persistidas em \texttt{dados/config/alertas.sqlite}. A geração de HTML e texto independe de chamadas a um provedor de IA e funciona com o envio desativado.
 
-\medskip
-\noindent\etapa{Pergunta resumida.} Quais são os cinco modelos mais baixados de cada uma das seis categorias? Indicar um diferencial breve, downloads, curtidas, tamanho e link de cada modelo. Informar a cobertura e identificar a origem do tamanho. Repetir o texto integral de \texttt{docs/testes/pergunta.txt} nos dois clientes.
+\subsection{Seleção e cobertura}
+Para acompanhar somente imagens, a ferramenta \texttt{alterar\_regras} aceita a categoria \texttt{imagem}, o indicador \texttt{popularidade} e o limite 5. Essa preferência modifica a próxima edição sem reduzir a coleta das demais tarefas. A ferramenta \texttt{previa\_semanal} apresenta a seleção antes do envio. No ensaio de entrega, a mesma regra foi aplicada diretamente sobre uma cópia da Gold.
 
-\subsection{Claude Code}
-\captura{1}{0 0 0 0}{mcp-claude}{Chamada MCP e primeira tabela da resposta do Claude Code, com o Markdown renderizado para leitura.}
+O boletim considera a data UTC de emissão e os seis dias anteriores. Para cada modelo, seleciona o maior valor observado do indicador no intervalo e as curtidas da mesma data. A cobertura de um dia em sete evita interpretar o contador exibido como volume semanal de downloads. Sem dados em todo o período, a geração é interrompida.
 
-\subsection{GPT pelo OpenAI Codex}
-\captura{1}{0 0 0 0}{mcp-codex}{Evento de conclusão da consulta e primeira tabela da resposta do Codex, com a mesma apresentação.}
+\subsection{Entrega e prevenção de duplicidade}
+O envio exige \texttt{RADAR\_EMAIL=1}. O remetente, a credencial e o destinatário ficam na configuração local. O cliente \texttt{SMTP\_SSL} estabelece uma conexão protegida desde o início~\citep{smtp}. No laboratório, o Mailpit recebeu a mensagem na porta interna 1025 e disponibilizou a caixa em \url{http://127.0.0.1:8025}~\citep{mailpit}. O teste permaneceu restrito à máquina local.
 
-\subsection{Confrontar as respostas com a Gold}
-Executar \texttt{scripts/conferir\_respostas.py} no contêiner conforme \texttt{docs/validacao.md}. O teste compara categoria, posição, identificador, URL, downloads, curtidas, tamanho e origem. Para o diferencial, verificar o preenchimento e ler as descrições. Frases diferentes podem descrever a mesma característica.
+\captura{.86}{0 1130 0 0}{caixa-mailpit}{Duas solicitações para a semana 52 de 2026 resultaram em uma mensagem na caixa de entrada.}
 
-\captura{.69}{0 0 0 0}{conferencia}{As duas respostas passaram na comparação dos campos objetivos. As respostas estão em \texttt{docs/testes/}.}
+\captura{.68}{500 149 25 80}{boletim-mailpit}{Edição de imagens com cobertura, downloads, curtidas, tamanho e acesso à ficha de cada modelo.}
 
-\medskip
-\noindent\etapa{Cobertura dos tamanhos.} Para 11 dos 30 modelos, o Hub informou o total SafeTensors. Para outros 18, a consulta encontrou o maior arquivo elegível da revisão, sem somar variantes ou usar fragmentos numerados. Um repositório permaneceu sem medida. Para estimar o espaço necessário, confirmar os componentes na ficha do modelo.
+\subsection{Resultado do ensaio}
+A chave da tabela de entregas combina o ano e a semana ISO. A primeira solicitação reservou a chave antes da transmissão. Após a confirmação do servidor, a reserva passou ao estado enviado. A segunda solicitação encontrou a chave e encerrou sem repetir a entrega.
 
-\clearpage
-\section{Receber o boletim em uma caixa de teste}
-Usar o Mailpit com uma cópia da Gold e uma reserva de envio independente. O SMTP recebe por TLS. O ensaio seleciona os cinco modelos de imagem mais baixados. As preferências da conta pessoal permanecem intactas.
+Se a conexão falhar antes da submissão, a reserva é liberada. Se o servidor puder ter recebido a mensagem, a reserva é mantida para conferência. Essa escolha reduz o risco de duplicação quando a confirmação se perde.
 
-\begin{lstlisting}
-docker compose -f compose.email.yml up -d mailpit
-docker compose -f compose.email.yml run --no-deps --rm --build boletim
-docker compose -f compose.email.yml run --no-deps --rm boletim
-\end{lstlisting}
-
-\subsection{Verificar a entrega única}
-Abrir \url{http://127.0.0.1:8025}. A primeira solicitação enviou o boletim. A segunda reconheceu a reserva da semana e evitou uma duplicação. Conferir a pasta de entrada e o assunto.
-
-\captura{1}{0 1065 0 0}{caixa-mailpit}{Caixa local após duas solicitações para a semana ISO 52.}
-
-\subsection{Examinar a mensagem recebida}
-Abrir a aba HTML e comparar os valores com a tabela de imagens da página 10. Alternar para \textit{Text} para conferir a alternativa sem formatação. Validar o corpo em larguras de 375 e 640 pixels e verificar os links das cinco fichas.
-
-\captura{.82}{500 149 25 80}{boletim-mailpit}{Boletim entregue ao Mailpit. Cada modelo traz a origem, uma característica, os contadores e o acesso à ficha.}
-
-\medskip
-\noindent\etapa{Interpretação.} O primeiro colocado teve 10.565.067 downloads e 1.409 curtidas. O quarto teve menos downloads e 8.487 curtidas. Para escolher um candidato a teste, considerar também o formato e o uso pretendido.
+O corpo HTML foi verificado em larguras de 375 e 640 pixels, sem rolagem horizontal. A alternativa em texto conserva as métricas e os endereços dos modelos.
 \input{destaques}
+
+\clearpage
+\section{Conclusão}
+A seleção por downloads identificou os modelos com maior procura na amostra. A inclusão da tendência e da criação do repositório permitiu identificar também candidatos com pouca visibilidade nesse ranking. No último lote, os dois critérios acrescentaram 112 modelos aos 60 da seleção por downloads. O caso do Qwen-Image-2.1 mostra a consequência prática dessa escolha. O modelo liderou as tendências de imagem mesmo fora dos dez mais baixados.
+
+A separação entre criação, primeira observação e revisão evita anunciar como lançamento um modelo que apenas entrou na amostra. A chave por identificador e data preservou 178 observações únicas no dia, mesmo com várias execuções. As falhas controladas confirmaram a recuperação de erros transitórios e a preservação do lote anterior diante de respostas inválidas.
+
+As duas consultas via MCP reproduziram os campos objetivos dos 30 destaques. O boletim ofereceu uma forma de acompanhar apenas a categoria de interesse, com uma entrega em duas solicitações para a mesma semana. Para uma equipe que seleciona modelos, esses resultados permitem restringir a lista de candidatos e consultar a origem dos dados antes de investir em testes de execução.
+
+\subsection{Limitações e continuidade}
+A janela real contém um dia de observação. A próxima avaliação requer coletas em dias consecutivos para distinguir crescimento persistente de oscilações do contador. A escolha final de um modelo de transcrição, por exemplo, ainda exige medir erros em áudios representativos, tempo de processamento e memória consumida no equipamento de destino.
+
+\begingroup
+\small
+\renewcommand{\refname}{Referências}
+\renewcommand{\bibsection}{\section*{Referências}\noindent Documentação técnica consultada em 22 de dezembro de 2026.\par\smallskip}
+\setlength{\bibsep}{3pt}
+\begin{thebibliography}{14}
+\bibitem{tasks} \textbf{Hugging Face}. \textit{Tasks}.\newline \url{https://huggingface.co/tasks}
+\bibitem{api} \textbf{Hugging Face}. \textit{Hub API Endpoints}.\newline \url{https://huggingface.co/docs/hub/api}
+\bibitem{hfapi} \textbf{Hugging Face}. \textit{HfApi Client}.\newline \url{https://huggingface.co/docs/huggingface_hub/en/package_reference/hf_api}
+\bibitem{stats} \textbf{Hugging Face}. \textit{Models Download Stats}.\newline \url{https://huggingface.co/docs/hub/models-download-stats}
+\bibitem{compose} \textbf{Docker}. \textit{Docker Compose}.\newline \url{https://docs.docker.com/compose/}
+\bibitem{serve} \textbf{Prefect}. \textit{How to run flows in local processes}.\newline \url{https://docs.prefect.io/v3/how-to-guides/deployment_infra/run-flows-in-local-processes}
+\bibitem{upsert} \textbf{SQLite}. \textit{UPSERT}.\newline \url{https://www.sqlite.org/lang_upsert.html}
+\bibitem{attach} \textbf{SQLite}. \textit{ATTACH DATABASE}.\newline \url{https://www.sqlite.org/lang_attach.html}
+\bibitem{retry} \textbf{Prefect}. \textit{How to automatically rerun your workflow when it fails}.\newline \url{https://docs.prefect.io/v3/how-to-guides/workflows/retries}
+\bibitem{mcp} \textbf{Model Context Protocol}. \textit{Transports}.\newline \url{https://modelcontextprotocol.io/specification/2025-06-18/basic/transports}
+\bibitem{claude} \textbf{Anthropic}. \textit{Connect Claude Code to tools via MCP}.\newline \url{https://code.claude.com/docs/en/mcp}
+\bibitem{codex} \textbf{OpenAI}. \textit{Model Context Protocol}.\newline \url{https://developers.openai.com/codex/mcp/}
+\bibitem{smtp} \textbf{Python Software Foundation}. \textit{smtplib, SMTP protocol client}.\newline \url{https://docs.python.org/3/library/smtplib.html}
+\bibitem{mailpit} \textbf{Mailpit}. \textit{Runtime options}.\newline \url{https://mailpit.axllent.org/docs/configuration/runtime-options/}
+\end{thebibliography}
+\endgroup
 \end{document}
