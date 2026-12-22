@@ -1,0 +1,58 @@
+name: modelradar-email
+services:
+  certificado:
+    image: prefecthq/prefect:3.7.6-python3.12
+    entrypoint: ["openssl"]
+    command: ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2",
+              "-subj", "/CN=mailpit", "-addext", "subjectAltName=DNS:mailpit",
+              "-keyout", "/tls/key.pem", "-out", "/tls/cert.pem"]
+    volumes:
+      - tls:/tls
+
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    depends_on:
+      certificado:
+        condition: service_completed_successfully
+    environment:
+      MP_SMTP_REQUIRE_TLS: "true"
+      MP_SMTP_TLS_CERT: /tls/cert.pem
+      MP_SMTP_TLS_KEY: /tls/key.pem
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+    ports:
+      - "127.0.0.1:8025:8025"
+    volumes:
+      - tls:/tls:ro
+
+  boletim:
+    build: .
+    depends_on:
+      - mailpit
+    environment:
+      RADAR_EMAIL: "1"
+      RADAR_TO: leitor@example.invalid
+      SMTP_HOST: mailpit
+      SMTP_USER: radar@example.invalid
+      SMTP_PASSWORD: teste-local
+      SMTP_PORT: "1025"
+      SSL_CERT_FILE: /tls/cert.pem
+    # Isolar o histórico de envio e consultar apenas uma cópia da Gold.
+    volumes:
+      - tls:/tls:ro
+      - ./dados/gold:/origem:ro
+      - teste:/app/dados
+    command:
+      - python
+      - -c
+      - |
+        from pathlib import Path
+        from shutil import copyfile
+        from src.briefing import preferences, weekly
+        Path("dados/gold").mkdir(exist_ok=True)
+        copyfile("/origem/radar.sqlite", "dados/gold/radar.sqlite")
+        preferences(["imagem"], ["tendencias", "lancamentos"], 2)
+        print(weekly(send=True))
+
+volumes:
+  tls:
+  teste:

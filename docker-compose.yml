@@ -36,18 +36,19 @@ services:
     volumes:
       - ./dados:/app/dados
 
-  telegram:
-    profiles: [telegram]
-    build: .
-    command: python -m src.telegram
-    environment:
-      TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
-      TELEGRAM_USER_ID: ${TELEGRAM_USER_ID:-}
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    volumes:
-      - ./dados:/app/dados
+  # Manter o canal Telegram desativado durante a validação dos agentes e do e-mail.
+  # telegram:
+  #   profiles: [telegram]
+  #   build: .
+  #   command: python -m src.telegram
+  #   environment:
+  #     TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
+  #     TELEGRAM_USER_ID: ${TELEGRAM_USER_ID:-}
+  #     OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+  #   extra_hosts:
+  #     - "host.docker.internal:host-gateway"
+  #   volumes:
+  #     - ./dados:/app/dados
 
 volumes:
   prefect:
