@@ -256,7 +256,7 @@ As execuções \texttt{attentive-kittiwake} e \texttt{nickel-sparrow} trouxeram 
 O repositório \url{https://huggingface.co/Qwen/Qwen-Image-2.1} ocupava o 11º lugar por downloads na amostra de imagens, com 357.265, e o primeiro lugar por tendência. Sua criação ocorreu em 14/09/2026. Assim, a presença na lista de tendências em dezembro chamou atenção para um modelo já existente. O repositório de nome semelhante da organização Comfy-Org ocupava a primeira posição por downloads e foi contabilizado separadamente.
 
 \subsection{O que significa crescimento diário?}
-O cálculo usa a diferença \(\Delta D = D_t-D_{t-1}\) entre contadores do mesmo modelo em dias UTC consecutivos. Quando o valor anterior é positivo, a variação relativa é \(100\,\Delta D/D_{t-1}\). No teste controlado, o contador passou de 10 para 30, uma alta de 20 ou 200\%. Com base zero, o sistema informa a diferença absoluta e omite a taxa.
+O ModelRadar compara o contador de downloads do mesmo modelo em dois dias consecutivos, usando o horário UTC. No teste controlado, o contador passou de 10 para 30. O aumento foi de 20, equivalente a 200\% do valor anterior. Se o contador estava em zero no dia anterior, o sistema informa apenas quanto ele aumentou, pois não é possível calcular a variação percentual.
 
 A coleta real cobriu apenas um dia. Foi possível identificar 53 repositórios criados naquela data, mas ainda não havia uma segunda medição diária para estimar crescimento. A criação do repositório também pode anteceder a disponibilização pública dos pesos.
 
