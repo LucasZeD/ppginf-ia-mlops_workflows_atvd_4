@@ -1,0 +1,134 @@
+
+\clearpage
+\section{Comparar os cinco destaques de texto e áudio}
+Clicar no nome de um modelo para abrir a ficha no Hugging Face. Conferir a organização e a versão antes de escolher um arquivo. Os valores abaixo coincidiram nos dois clientes. Os diferenciais reproduzem a síntese do Codex a partir dos metadados.
+\subsection{Geração de texto}
+\begingroup
+\small
+\begin{tabular*}{\linewidth}{@{}p{.445\linewidth}@{\extracolsep{\fill}}rrr@{}}
+\toprule
+\textbf{Modelo e diferencial} & \textbf{Downloads} & \textbf{Curtidas} & \textbf{Tamanho}\\
+\midrule
+\href{https://huggingface.co/openai-community/gpt2}{\textbf{openai-community/gpt2}} & 28.017.476 & 3.811 & 522,71 MiB ST\\
+\multicolumn{4}{@{}l}{\footnotesize Disponível nos formatos ONNX e TFLite}\\[5pt]
+\href{https://huggingface.co/deepseek-ai/DeepSeek-V3.2}{\textbf{deepseek-ai/DeepSeek-V3.2}} & 14.078.806 & 1.544 & 642,14 GiB ST\\
+\multicolumn{4}{@{}l}{\footnotesize Precisão FP8 com ajuste do DeepSeek-V3.2-Exp-Base}\\[5pt]
+\href{https://huggingface.co/Qwen/Qwen3-14B}{\textbf{Qwen/Qwen3-14B}} & 11.411.551 & 588 & 27,51 GiB ST\\
+\multicolumn{4}{@{}l}{\footnotesize Ajuste do Qwen3-14B-Base para conversação}\\[5pt]
+\href{https://huggingface.co/Qwen/Qwen3-0.6B}{\textbf{Qwen/Qwen3-0.6B}} & 10.168.999 & 1.888 & 1,40 GiB ST\\
+\multicolumn{4}{@{}l}{\footnotesize Ajuste do Qwen3-0.6B-Base para conversação}\\[5pt]
+\href{https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507}{\textbf{Qwen/Qwen3-4B-Instruct-2507}} & 10.117.610 & 1.110 & 7,49 GiB ST\\
+\multicolumn{4}{@{}l}{\footnotesize Variante Instruct voltada à conversação}\\[5pt]
+\bottomrule
+\end{tabular*}
+\endgroup
+\subsection{Reconhecimento de fala}
+\begingroup
+\small
+\begin{tabular*}{\linewidth}{@{}p{.445\linewidth}@{\extracolsep{\fill}}rrr@{}}
+\toprule
+\textbf{Modelo e diferencial} & \textbf{Downloads} & \textbf{Curtidas} & \textbf{Tamanho}\\
+\midrule
+\href{https://huggingface.co/argmaxinc/whisperkit-coreml}{\textbf{argmaxinc/whisperkit-coreml}} & 102.765.213 & 234 & 1,69 GiB ARQ\\
+\multicolumn{4}{@{}l}{\footnotesize Família Whisper com suporte a Core ML}\\[5pt]
+\href{https://huggingface.co/jonatasgrosman/wav2vec2-large-xlsr-53-japanese}{\textbf{jonatasgrosman/wav2vec2-large-xlsr-53-japanese}} & 16.884.492 & 70 & 1,18 GiB ARQ\\
+\multicolumn{4}{@{}l}{\footnotesize Arquitetura Wav2Vec2 para japonês}\\[5pt]
+\href{https://huggingface.co/Systran/faster-whisper-small}{\textbf{Systran/faster-whisper-small}} & 11.237.476 & 101 & 461,15 MiB ARQ\\
+\multicolumn{4}{@{}l}{\footnotesize Execução com CTranslate2, suporta português e japonês}\\[5pt]
+\href{https://huggingface.co/openai/whisper-small}{\textbf{openai/whisper-small}} & 5.656.098 & 649 & 922,20 MiB ST\\
+\multicolumn{4}{@{}l}{\footnotesize Família Whisper com suporte a português e japonês}\\[5pt]
+\href{https://huggingface.co/pyannote/speaker-diarization-3.1}{\textbf{pyannote/speaker-diarization-3.1}} & 5.584.256 & 6.254 & n/d\\
+\multicolumn{4}{@{}l}{\footnotesize Identifica quem fala em cada trecho}\\[5pt]
+\bottomrule
+\end{tabular*}
+\endgroup
+\subsection{Síntese de voz}
+\begingroup
+\small
+\begin{tabular*}{\linewidth}{@{}p{.445\linewidth}@{\extracolsep{\fill}}rrr@{}}
+\toprule
+\textbf{Modelo e diferencial} & \textbf{Downloads} & \textbf{Curtidas} & \textbf{Tamanho}\\
+\midrule
+\href{https://huggingface.co/hexgrad/Kokoro-82M}{\textbf{hexgrad/Kokoro-82M}} & 13.694.510 & 7.581 & 312,05 MiB ARQ\\
+\multicolumn{4}{@{}l}{\footnotesize Ajuste do modelo StyleTTS2-LJSpeech}\\[5pt]
+\href{https://huggingface.co/audio-cpp/audio.cpp-gguf}{\textbf{audio-cpp/audio.cpp-gguf}} & 11.853.508 & 393 & 23,31 GiB ARQ\\
+\multicolumn{4}{@{}l}{\footnotesize Formato GGUF com quantização do Ace-Step1.5}\\[5pt]
+\href{https://huggingface.co/coqui/XTTS-v2}{\textbf{coqui/XTTS-v2}} & 4.532.556 & 3.926 & 1,74 GiB ARQ\\
+\multicolumn{4}{@{}l}{\footnotesize Integração com o ecossistema Coqui}\\[5pt]
+\href{https://huggingface.co/ResembleAI/chatterbox}{\textbf{ResembleAI/chatterbox}} & 4.390.854 & 1.982 & 2,00 GiB ARQ\\
+\multicolumn{4}{@{}l}{\footnotesize Clonagem de voz e síntese multilíngue, incluindo português}\\[5pt]
+\href{https://huggingface.co/k2-fsa/OmniVoice}{\textbf{k2-fsa/OmniVoice}} & 3.042.509 & 1.840 & 2,28 GiB ST\\
+\multicolumn{4}{@{}l}{\footnotesize Clonagem de voz com ajuste do Qwen3-0.6B}\\[5pt]
+\bottomrule
+\end{tabular*}
+\endgroup
+
+\medskip
+\noindent\etapa{Tamanhos.} ST indica o total SafeTensors informado. ARQ identifica um arquivo individual. Para o WhisperKit, a medida é do decodificador de texto de uma variante. A indicação n/d sinaliza que o inventário do repositório de diarização não trouxe arquivo elegível.
+
+\clearpage
+\section{Comparar os cinco destaques de documentos, imagens e vídeos}
+Ler os downloads como o maior contador observado no intervalo. Nesta coleta, os dados são de 22/12/2026. Usar as curtidas para distinguir interesse declarado de volume de transferências. Nenhum desses sinais mede precisão ou qualidade.
+\subsection{Perguntas sobre documentos}
+\begingroup
+\small
+\begin{tabular*}{\linewidth}{@{}p{.445\linewidth}@{\extracolsep{\fill}}rrr@{}}
+\toprule
+\textbf{Modelo e diferencial} & \textbf{Downloads} & \textbf{Curtidas} & \textbf{Tamanho}\\
+\midrule
+\href{https://huggingface.co/impira/layoutlm-document-qa}{\textbf{impira/layoutlm-document-qa}} & 359.536 & 1.219 & 487,52 MiB ST\\
+\multicolumn{4}{@{}l}{\footnotesize Análise do layout documental com LayoutLM}\\[5pt]
+\href{https://huggingface.co/impira/layoutlm-invoices}{\textbf{impira/layoutlm-invoices}} & 15.671 & 230 & 487,52 MiB ST\\
+\multicolumn{4}{@{}l}{\footnotesize Leitura de faturas com LayoutLM}\\[5pt]
+\href{https://huggingface.co/naver-clova-ix/donut-base-finetuned-docvqa}{\textbf{naver-clova-ix/donut-base-finetuned-docvqa}} & 8.846 & 286 & 766,21 MiB ARQ\\
+\multicolumn{4}{@{}l}{\footnotesize Arquitetura Donut com codificador visual e decodificador}\\[5pt]
+\href{https://huggingface.co/fxmarty/tiny-doc-qa-vision-encoder-decoder}{\textbf{fxmarty/tiny-doc-qa-vision-encoder-decoder}} & 1.004 & 16 & 14,92 MiB ARQ\\
+\multicolumn{4}{@{}l}{\footnotesize Combina codificador visual e decodificador}\\[5pt]
+\href{https://huggingface.co/zpm/Llama-3.1-PersianQA}{\textbf{zpm/Llama-3.1-PersianQA}} & 516 & 21 & 14,97 GiB ARQ\\
+\multicolumn{4}{@{}l}{\footnotesize Disponível no formato GGUF F16}\\[5pt]
+\bottomrule
+\end{tabular*}
+\endgroup
+\subsection{Geração de imagens}
+\begingroup
+\small
+\begin{tabular*}{\linewidth}{@{}p{.445\linewidth}@{\extracolsep{\fill}}rrr@{}}
+\toprule
+\textbf{Modelo e diferencial} & \textbf{Downloads} & \textbf{Curtidas} & \textbf{Tamanho}\\
+\midrule
+\href{https://huggingface.co/Comfy-Org/Qwen-Image-2.1}{\textbf{Comfy-Org/Qwen-Image-2.1}} & 10.565.067 & 1.409 & 16,33 GiB ARQ\\
+\multicolumn{4}{@{}l}{\footnotesize Ajuste do Qwen-Image-2.1 para ComfyUI}\\[5pt]
+\href{https://huggingface.co/Comfy-Org/Krea-2}{\textbf{Comfy-Org/Krea-2}} & 6.700.883 & 978 & 24,48 GiB ARQ\\
+\multicolumn{4}{@{}l}{\footnotesize Ajuste do Krea-2-Raw para ComfyUI}\\[5pt]
+\href{https://huggingface.co/Comfy-Org/MiniMax-H3-Image}{\textbf{Comfy-Org/MiniMax-H3-Image}} & 5.177.924 & 599 & 37,47 GiB ARQ\\
+\multicolumn{4}{@{}l}{\footnotesize Ajuste do MiniMax-H3-Image para ComfyUI}\\[5pt]
+\href{https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0}{\textbf{stabilityai/stable-diffusion-xl-base-1.0}} & 4.865.657 & 8.487 & 9,56 GiB ST\\
+\multicolumn{4}{@{}l}{\footnotesize Integração com Diffusers e formato ONNX}\\[5pt]
+\href{https://huggingface.co/unsloth/Qwen-Image-2.1-Turbo-GGUF}{\textbf{unsloth/Qwen-Image-2.1-Turbo-GGUF}} & 2.724.098 & 147 & 13,25 GiB ARQ\\
+\multicolumn{4}{@{}l}{\footnotesize Quantização do Qwen-Image-2.1-Turbo em GGUF}\\[5pt]
+\bottomrule
+\end{tabular*}
+\endgroup
+\subsection{Geração de vídeos}
+\begingroup
+\small
+\begin{tabular*}{\linewidth}{@{}p{.445\linewidth}@{\extracolsep{\fill}}rrr@{}}
+\toprule
+\textbf{Modelo e diferencial} & \textbf{Downloads} & \textbf{Curtidas} & \textbf{Tamanho}\\
+\midrule
+\href{https://huggingface.co/QuantStack/Wan2.2-TI2V-5B-GGUF}{\textbf{QuantStack/Wan2.2-TI2V-5B-GGUF}} & 937.768 & 286 & 5,03 GiB ARQ\\
+\multicolumn{4}{@{}l}{\footnotesize GGUF para gerar vídeos de texto ou imagem}\\[5pt]
+\href{https://huggingface.co/unsloth/Wan2.2-TI2V-5B-GGUF}{\textbf{unsloth/Wan2.2-TI2V-5B-GGUF}} & 527.022 & 42 & 5,03 GiB ARQ\\
+\multicolumn{4}{@{}l}{\footnotesize GGUF para gerar vídeos de texto ou imagem}\\[5pt]
+\href{https://huggingface.co/alibaba-pai/Wan2.2-VACE-Fun-A14B}{\textbf{alibaba-pai/Wan2.2-VACE-Fun-A14B}} & 473.772 & 134 & 32,29 GiB ARQ\\
+\multicolumn{4}{@{}l}{\footnotesize Ajuste do Wan2.2-T2V-A14B com integração ao Diffusers}\\[5pt]
+\href{https://huggingface.co/t8star/Vdn-Minimax-H3-Comfy}{\textbf{t8star/Vdn-Minimax-H3-Comfy}} & 406.458 & 28 & 31,70 GiB ARQ\\
+\multicolumn{4}{@{}l}{\footnotesize Animação de imagens com integração ao ComfyUI}\\[5pt]
+\href{https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers}{\textbf{Wan-AI/Wan2.1-T2V-1.3B-Diffusers}} & 403.453 & 185 & 5,29 GiB ST\\
+\multicolumn{4}{@{}l}{\footnotesize Integração com a biblioteca Diffusers}\\[5pt]
+\bottomrule
+\end{tabular*}
+\endgroup
+
+\medskip
+\noindent\etapa{Tamanhos.} ST indica o total SafeTensors informado. ARQ identifica um arquivo individual. No primeiro modelo de imagens, 16,33 GiB correspondem somente ao codificador de texto. Na categoria de vídeos, duas variantes Q8 possuem o mesmo tamanho arredondado.

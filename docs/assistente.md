@@ -10,9 +10,9 @@ Com o Compose ativo e a primeira coleta concluída, gerar uma prévia local. Ess
 docker compose exec runner python -m src.briefing
 ```
 
-Abrir `dados/gold/semana-AAAA-MM-DD.txt`. O intervalo inclui a data UTC atual e os seis dias anteriores. O cabeçalho informa quantos dias possuem registros. A falta de dados durante a semana inteira interrompe a publicação. Os destaques usam o maior valor de cada modelo no período. A alta é a maior variação positiva entre dias consecutivos, sem somar variações ou comparar intervalos de durações diferentes. As seções sem resultados ficam de fora.
+Abrir `dados/gold/semana-AAAA-MM-DD.html` no navegador ou consultar o arquivo `.txt` da mesma data. O intervalo inclui a data UTC atual e os seis dias anteriores. O cabeçalho informa quantos dias possuem registros. A falta de dados durante a semana inteira interrompe a publicação. Os destaques usam o maior valor de cada modelo no período. A alta é a maior variação positiva entre dias consecutivos, sem somar variações ou comparar intervalos de durações diferentes. As seções sem resultados ficam de fora.
 
-A descrição de cada tarefa, a linhagem e os usos reconhecidos nas tags ajudam a escolher o que investigar. A referência é o líder de downloads da categoria na amostra. Comparar o score de dois modelos exige uma observação na mesma data. Um ganho nessa pontuação não demonstra superioridade em qualidade, latência ou custo. Não há dados privados de modelos comerciais no catálogo local.
+A descrição de cada tarefa, a linhagem e os usos reconhecidos nas tags ajudam a escolher o que investigar. O boletim e a consulta de destaques mostram downloads, curtidas, tamanho e link. O contador de downloads da fonte não representa os downloads dos sete dias. A classificação não demonstra superioridade em qualidade, latência ou custo.
 
 ## Claude Code e OpenAI Codex
 
@@ -29,7 +29,13 @@ codex mcp add modelradar -- docker exec -i modelradar-runner-1 python -m src.mcp
 
 O comando supõe o nome padrão do contêiner. Conferir com `docker compose ps` se o nome do projeto foi alterado. A interface foi projetada para os clientes locais Claude Code e Codex. Não é preciso publicar um servidor HTTP. Cada provedor pode aplicar limites ou cobrar pelo próprio plano. O pipeline não usa chaves da Anthropic ou da OpenAI. Ao pedir análise a um cliente remoto, os resultados consultados poderão ser processados pelo provedor escolhido.
 
+### Tamanho e origem
+
+Após a coleta, executar `docker compose exec runner python -m src.sizes` para complementar os tamanhos do Top 5 por categoria. Esta etapa opcional consulta o inventário do Hub sem baixar pesos. A tabela `arquivos` da Gold armazena o nome e os bytes do maior arquivo elegível encontrado para o identificador e a revisão. Uma nova revisão exige nova consulta. O arquivo pode ser apenas um componente ou uma variante. O total SafeTensors tem prioridade. Sem dados, o resultado fica como n/d.
+
 ### Exemplos de conversa
+
+- “Use destaques e compare o Top 5 por downloads das seis categorias. Informe o diferencial, o link, as curtidas e o tamanho de cada modelo.”
 
 - “Use o ModelRadar e mostre três tendências de imagem na última semana. Compare com os mais baixados e cite as datas.”
 - “Quero parar de receber STT e focar em modelos de imagem. Mantenha apenas tendências e lançamentos, dois de cada. Mostre a prévia antes de enviar.”
@@ -37,6 +43,7 @@ O comando supõe o nome padrão do contêiner. Conferir com `docker compose ps` 
 
 | Ferramenta | Ação |
 |---|---|
+| `destaques` | Mostrar até cinco modelos por categoria com métricas, características e links em uma consulta de leitura |
 | `consultar` | Buscar categoria e indicador nos últimos 1 a 30 dias até a data mais recente da Gold. Devolver até 20 resultados com links |
 | `estimar_vram` | Consultar o modelo pelo identificador completo e estimar os pesos |
 | `regras` | Consultar as preferências persistentes |

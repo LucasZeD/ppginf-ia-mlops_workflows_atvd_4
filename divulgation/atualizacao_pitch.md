@@ -10,6 +10,19 @@ Usar a versão de 5 min 11,5 s como base de edição. Manter a abertura, a autor
 
 O novo argumento central é uma descoberta da coleta real. Em 22/12/2026, o repositório Qwen/Qwen-Image-2.1 ficou em 11º por downloads na amostra de imagens e em primeiro por tendência. O filtro antigo teria perdido esse candidato. Mostrar como a mudança de coleta chega ao usuário em uma pergunta feita a dois agentes e em um e-mail semanal.
 
+## Melhorias desde a v2
+
+1. Ampliar a coleta de seis para 18 consultas. Preservar o Top 10 de downloads por categoria e incluir tendências e criações recentes.
+2. Apresentar a Bronze em JSON, o histórico em `dados/silver` e os indicadores em `dados/gold`. Demonstrar 178 registros únicos a partir de lotes de 172.
+3. Distinguir novidade de crescimento. Houve 53 repositórios criados na data. Para alta diária, mostrar um caso controlado de 10 para 30 downloads, pois a coleta real cobre um dia.
+4. Trocar as telas escuras do Prefect pelas [capturas claras](../latex/figuras/agenda.png). Mostrar os dois agendamentos e manter o disparo ao vivo.
+5. Levar a suíte de 11 a 24 testes. Destacar seleção por categoria, isolamento por revisão e as versões HTML e texto do boletim.
+6. Mostrar a [mesma pergunta](../docs/testes/pergunta.txt) no Claude Code e no GPT via Codex. Exibir os cinco primeiros de cada tipo em texto, reconhecimento de fala, síntese de voz, documentos, imagens e vídeos. Ampliar uma tabela por vez.
+7. Explicar diferencial, downloads, curtidas, tamanho e link. Mostrar a [conferência com a Gold](../latex/figuras/conferencia.png) dos 30 registros de cada cliente. Evitar exibir a pontuação interna da fonte como medida de desempenho.
+8. Distinguir os 11 totais SafeTensors, os 18 arquivos individuais e o caso sem tamanho disponível. Não prometer que um modelo cabe na GPU.
+9. Mostrar a personalização do e-mail por categoria, indicador e quantidade. Usar a edição HTML em [desktop](../latex/figuras/email-640.png) e [celular](../latex/figuras/email-375.png), com o link de acesso à ficha. A entrega local tem texto alternativo e proteção contra repetição semanal.
+10. Concluir com uma decisão de uso. Entre os cinco de imagem, o quarto em downloads lidera em curtidas. Abrir sua ficha e conferir se atende aos requisitos do projeto.
+
 ## Montagem sugerida
 
 Os tempos da coluna esquerda referem-se à versão anterior. Substituir as falas correspondentes nos blocos existentes. Inserir os dois novos blocos antes das decisões técnicas. Com 45 segundos de agentes e 35 de e-mail, a duração estimada passa a 6 min 31,5 s. Medir a duração final durante a montagem.
@@ -22,11 +35,11 @@ Os tempos da coluna esquerda referem-se à versão anterior. Substituir as falas
 | 01:53 a 02:16 | Exibir a coleta diária às 08h e o boletim às segundas-feiras às 09h, horário de São Paulo. | [Fluxos](../latex/figuras/fluxos.png) e [agenda semanal](../latex/figuras/agenda-semanal.png) |
 | 02:16 a 02:47 | Preservar o gesto de disparo real. Se usar o vídeo antigo, identificar a execução inicial antes de cortar para a coleta ampliada. Não montar duas execuções como se fossem uma só. | [Logs da coleta ampliada](../latex/figuras/logs-ampliados.png) |
 | 02:47 a 03:16 | Mostrar a diferença entre 172 itens distintos no lote e 178 no dia. Exibir o total e a coluna de duplicatas. | [Verificação no terminal](../latex/figuras/testes-ampliados.png) |
-| 03:16 a 03:43 | Manter a recuperação das falhas HTTP 429 e 503 e o encerramento após três 503. Atualizar de 11 para 19 testes. Na simulação com uma falha inicial recuperada, são 19 chamadas para concluir 18 consultas. | [Testes do fluxo](../tests/test_flow.py) |
+| 03:16 a 03:43 | Manter a recuperação das falhas HTTP 429 e 503 e o encerramento após três 503. Atualizar de 11 para 24 testes. Na simulação com uma falha inicial recuperada, são 19 chamadas para concluir 18 consultas. | [Testes do fluxo](../tests/test_flow.py) |
 | 03:43 a 04:24 | Substituir a tela antiga de 60 modelos pelo caso de imagem. Destacar 11º por downloads e 1º por tendência. | [Relatório, página 5](../ModelRadar.pdf) |
 | Inserir 45 s | Mostrar as duas consultas, primeiro o Claude Code, depois o GPT no Codex. Aproximar as linhas de ferramentas e os resultados. | [Claude Code](../latex/figuras/mcp-claude.png) e [GPT no Codex](../latex/figuras/mcp-codex.png) |
 | Inserir 35 s | Mostrar a caixa com uma mensagem e abrir o boletim. Ampliar o cabeçalho e os dois primeiros destaques. | [Caixa Mailpit](../latex/figuras/caixa-mailpit.png) e [mensagem](../latex/figuras/boletim-mailpit.png) |
-| 04:24 a 05:11 | Atualizar as decisões e a conclusão. Manter nome, curso e instituição. Encerrar com o benefício para quem seleciona modelos. | [Relatório, páginas 6 a 8](../ModelRadar.pdf) |
+| 04:24 a 05:11 | Atualizar as decisões e a conclusão. Manter nome, curso e instituição. Encerrar com o benefício para quem seleciona modelos. | [Relatório, páginas 6 a 10](../ModelRadar.pdf) |
 
 ## Falas prontas para adaptar
 
@@ -40,15 +53,15 @@ Os tempos da coluna esquerda referem-se à versão anterior. Substituir as falas
 
 ### Descoberta no ranking
 
-“Na lista de imagens, o Qwen Image 2.1 publicado pela organização Qwen ficou em décimo primeiro lugar por downloads. Pela pontuação de tendência do Hub, ficou em primeiro, com 51 pontos. Se a equipe olhasse apenas os dez mais baixados, esse repositório passaria despercebido. A amostra também identificou 53 repositórios criados naquele dia. Para medir o crescimento dos downloads, é preciso observar o mesmo modelo em dois dias consecutivos. Essa parte foi validada com dados controlados.”
+“Na lista de imagens, o Qwen Image 2.1 publicado pela organização Qwen ficou em décimo primeiro lugar por downloads. Na lista de tendências do Hub, ficou em primeiro na amostra. Se a equipe olhasse apenas os dez mais baixados, esse repositório passaria despercebido. A amostra também identificou 53 repositórios criados naquele dia. Para medir o crescimento dos downloads, é preciso observar o mesmo modelo em dois dias consecutivos. Essa parte foi validada com dados controlados.”
 
 ### Consulta ao Claude Code e ao GPT
 
-“Fiz a mesma pergunta a dois agentes. Quais são as três tendências de imagem e qual é o tamanho dos pesos do líder? Pelo MCP, os agentes consultaram a mesma base local. No Claude Code, aparecem os parâmetros da consulta. No Codex, aparecem as duas ferramentas concluídas. Os resultados coincidiram. Qwen ficou com 51 pontos, Krea com 42 e Iris com 38. Os arquivos do líder ocupam cerca de 13,25 GiB. Para decidir se ele roda em uma placa de 16 GB, ainda é preciso considerar o consumo dos demais componentes e da execução.”
+“Pedi ao Claude Code e ao GPT no Codex os cinco modelos mais baixados de cada categoria. Os dois consultaram a mesma base pelo MCP. A resposta traz um diferencial, os downloads, as curtidas, o tamanho e o link. Em cada cliente, as trinta linhas coincidiram com os dados da Gold. No caso de documentos, por exemplo, o segundo modelo se destaca pela leitura de faturas. A medida de tamanho exige atenção. Em onze casos temos o total SafeTensors. Em dezoito temos um arquivo, às vezes só um componente. Em um caso a fonte não trouxe essa informação.”
 
 ### E-mail
 
-“O usuário pode escolher os assuntos do boletim sem mudar a coleta. Neste teste, selecionamos imagens, com duas tendências e duas criações recentes. A mensagem chegou por SMTP com TLS ao Mailpit, uma caixa local de testes. Ao repetir a solicitação, a caixa continuou com uma única mensagem para a semana. O cabeçalho informa que, dos sete dias consultados, apenas um tinha dados. Isso mostra o alcance real da análise.”
+“Posso pedir ao assistente que o boletim mostre só os cinco modelos de imagem mais baixados. Aqui está o e-mail recebido no Mailpit. O primeiro tem mais de dez milhões de downloads. Já o quarto, o Stable Diffusion XL, lidera em curtidas entre os cinco. Clico no nome para conferir a ficha e decidir qual testar. Repeti o envio para a mesma semana e a caixa continuou com uma única mensagem.”
 
 ### Decisões e encerramento
 
@@ -57,8 +70,8 @@ Os tempos da coluna esquerda referem-se à versão anterior. Substituir as falas
 ## Cuidados de edição
 
 - Distinguir o repositório Qwen/Qwen-Image-2.1 de Comfy-Org/Qwen-Image-2.1. São identificadores diferentes.
-- Usar a expressão “pontuação de tendência do Hub”. Os 51 pontos não representam crescimento percentual ou qualidade.
+- Distinguir a posição nas tendências da taxa diária de crescimento. O Top 5 enviado aos provedores usa downloads.
 - Informar que a janela contém um dia real. Preservar o rótulo de exemplo controlado nas comparações de datas.
-- Identificar o recebimento como teste SMTP local no Mailpit. Os agentes foram testados em terminais reais. Não atribuir as capturas ao Gmail ou ao ChatGPT Web.
+- Identificar o recebimento como teste SMTP local no Mailpit. Os clientes foram testados por linha de comando. As imagens mostram o evento MCP e o Markdown renderizado da resposta. Não atribuir as capturas ao Gmail ou ao ChatGPT Web.
 - Manter somente e-mail e agentes como canais do usuário. Não incluir o canal de mensageria pausado.
 - Usar os prints originais, ocultar dados de sessão e nunca exibir senhas, arquivos de configuração pessoal ou conversas externas.

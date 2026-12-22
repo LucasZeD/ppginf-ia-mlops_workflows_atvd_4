@@ -83,9 +83,9 @@ Para encerrar a prática, executar \texttt{docker compose down}. Os dados locais
 
 \onecolumn
 \section{Disparar e acompanhar uma coleta}
-Selecionar \textbf{Deployments}, abrir \textbf{diario} e localizar a próxima execução. Na Figura~1, o cartão amarelo indica o disparo previsto para 23/12/2026 às 8h. À direita, o controle verde confirma a agenda ativa. As três linhas verdes registram execuções anteriores. O teste seguinte acrescenta uma quarta rodada na mesma data.
+Em \textbf{Settings}, selecionar o tema claro. Abrir \textbf{Deployments}, escolher \textbf{diario} e localizar a próxima execução. Na Figura~1, verificar o agendamento para 23/12/2026 às 8h e o limite de uma execução simultânea. O painel foi consultado após a ampliação. Para examinar as três tarefas da versão inicial, abrir a execução \texttt{fancy-jacamar}.
 
-\captura{.81}{250 207 0 0}{agenda}{Agenda do Prefect antes da quarta execução. A coluna à direita apresenta o estado Ready e o limite de concorrência igual a um.}
+\captura{.80}{369 400 0 0}{agenda}{Agenda diária do Prefect em tema claro. A coluna à direita apresenta o estado Ready e o limite de concorrência igual a um.}
 
 \begin{multicols}{2}
 \subsection{Escolher os parâmetros}
@@ -95,13 +95,13 @@ Para repetir a prática, selecionar \textbf{Run}, depois \textbf{Quick run} e, n
 Aguardar a transição de \textit{Scheduled} para \textit{Running} e, por fim, \textit{Completed}. Abrir \textbf{Task Runs}. Na Figura~2, seguir as setas do gráfico em ordem de execução. A lista inferior apresenta primeiro a última tarefa concluída.
 \end{multicols}
 
-\captura{.70}{255 0 0 0}{tarefas}{Execução \texttt{fancy-jacamar}. As três tarefas terminaram com sucesso. A Bronze concentrou o tempo das consultas externas.}
+\captura{.68}{369 30 0 0}{tarefas}{Execução \texttt{fancy-jacamar}. As três tarefas terminaram com sucesso. A Bronze executou as consultas externas.}
 
 \clearpage
 \section{Rastrear o caminho dos dados}
 Na aba \textbf{Logs}, rolar até a última mensagem e identificar a referência UTC. A chave para acompanhar o lote é a mesma data nas três camadas. Comparar as quantidades da Figura~3 com o conteúdo gravado em disco.
 
-\captura{.87}{255 0 0 0}{logs}{Seis consultas com dez itens por tarefa, 60 modelos distintos persistidos e 60 processados na camada analítica.}
+\captura{.90}{370 0 0 159}{logs}{Seis consultas com dez itens por tarefa, 60 modelos distintos persistidos e 60 processados na camada analítica.}
 
 \begin{multicols}{2}
 \subsection{Bronze: preservar a fonte}
@@ -191,13 +191,13 @@ A Bronze conserva o JSON original. A Silver mantém o histórico em \texttt{dado
 \begin{lstlisting}
 ATTACH DATABASE 'dados/silver/radar.sqlite' AS silver;
 ATTACH DATABASE 'dados/gold/radar.sqlite' AS gold;
-SELECT g.model_id, g.trending_score, s.first_seen
+SELECT g.model_id, g.downloads, g.likes, s.first_seen
 FROM gold.tendencias g JOIN silver.models s USING (model_id)
 WHERE g.category = 'text-to-image'
 ORDER BY g.reference_date DESC, g.trending_score DESC LIMIT 3;
 \end{lstlisting}
 
-\noindent\etapa{Por que ampliar a busca?} Na categoria de imagens, o repositório \texttt{Qwen/Qwen-Image-2.1} ocupou o 11º lugar por downloads na amostra, com 357.265, e o primeiro por tendência, com 51 pontos. Uma seleção restrita aos dez mais baixados teria deixado esse candidato de fora. O identificador da organização faz diferença. O repositório \texttt{Comfy-Org/Qwen-Image-2.1} é outro registro.
+\noindent\etapa{Por que ampliar a busca?} Na categoria de imagens, o repositório \texttt{Qwen/Qwen-Image-2.1} ocupou o 11º lugar por downloads na amostra, com 357.265, e o primeiro por tendência. Uma seleção restrita aos dez mais baixados teria deixado esse candidato de fora. O identificador da organização faz diferença. O repositório \texttt{Comfy-Org/Qwen-Image-2.1} é outro registro.
 
 \begin{multicols}{2}
 \subsection{Interpretar a memória}
@@ -211,10 +211,10 @@ Gerar uma prévia com o comando a seguir.
 \begin{lstlisting}[basicstyle=\fontsize{7}{9}\ttfamily]
 docker compose exec runner python -m src.briefing
 \end{lstlisting}
-Abrir o arquivo de texto na Gold. O boletim informa quantos dias foram observados na janela de sete dias. A agenda padrão é segunda-feira às 9h em São Paulo. A entrega por e-mail exige configuração local.
+Abrir a prévia HTML ou o texto na Gold. O boletim informa quantos dias foram observados na janela de sete dias. A agenda padrão é segunda-feira às 9h em São Paulo. A entrega por e-mail exige configuração local.
 
 \subsection{Delimitar a validação}
-Os 19 testes passaram sem acesso externo. A etapa seguinte documenta separadamente as consultas reais no Claude Code e no Codex e a entrega por SMTP em caixa local. Para configurar os clientes, consultar \texttt{docs/assistente.md}.
+Os 24 testes passaram sem rede. A etapa seguinte documenta separadamente as consultas reais no Claude Code e no Codex e a entrega por SMTP em caixa local. Para configurar os clientes, consultar \texttt{docs/assistente.md}.
 \end{multicols}
 
 \noindent\etapa{Limite da amostra.} Mais de dez criações entre duas consultas de uma categoria podem deixar repositórios de fora. Para aprofundar a busca, aumentar o limite por filtro ou reduzir o intervalo entre coletas.
@@ -222,38 +222,42 @@ Os 19 testes passaram sem acesso externo. A etapa seguinte documenta separadamen
 \section{Conferir as execuções da versão ampliada}
 Abrir \textbf{Deployments} no Prefect. Identificar \texttt{ModelRadar/diario}, responsável pela atualização às 8h, e \texttt{Boletim/semanal}, agendado para segunda-feira às 9h, no horário de São Paulo. As duas rotinas compartilham o mesmo executor. Para consultar as regras sem enviar mensagens, manter \texttt{RADAR\_EMAIL=0} no ambiente principal.
 
-\captura{.84}{375 748 0 0}{fluxos}{Painel do Prefect. O estado \textit{Ready} indica que o executor está disponível para os dois fluxos.}
+\captura{.79}{375 845 0 0}{fluxos}{Painel do Prefect. O estado \textit{Ready} indica que o executor está disponível para os dois fluxos.}
 
 \subsection{Verificar as consultas e a consolidação}
 Selecionar a execução \texttt{nickel-sparrow} e abrir \textbf{Logs}. Na categoria de vídeos, localizar as consultas por downloads, tendência e criação. Ao final do lote, comparar os totais das duas últimas tarefas. A Silver gravou os 172 identificadores do lote e a Gold consultou os 178 identificadores registrados na data.
 
-\captura{.82}{384 10 0 307}{logs-ampliados}{Trecho final do registro de 22/12/2026. Cada ordenação trouxe dez itens na categoria de vídeos.}
+\captura{.80}{392 30 12 506}{logs-ampliados}{Trecho final do registro de 22/12/2026. Cada ordenação trouxe dez itens na categoria de vídeos.}
 
 \subsection{Excluir a hipótese de duplicação}
 Executar a consulta de integridade e a suíte no contêiner isolado. No dia examinado, o total de observações coincide com a contagem de identificadores distintos. Os seis itens adicionais pertenciam ao lote anterior e continuaram no histórico.
 
-\captura{.94}{0 0 0 0}{testes-ampliados}{Integridade dos dois bancos, zero duplicatas e 19 testes aprovados com a rede do contêiner desativada.}
+\captura{.74}{0 0 0 0}{testes-ampliados}{Integridade dos dois bancos, zero duplicatas e 24 testes aprovados com a rede do contêiner desativada.}
 
 \clearpage
-\section{Consultar a camada Gold pelo MCP}
-Com o contêiner \texttt{modelradar-runner-1} ativo, abrir os clientes na pasta da atividade. Pelo protocolo MCP, cada cliente inicia o servidor local pela entrada e saída padrão. Nesta verificação, disponibilizar apenas as operações de consulta. Pedir aos dois clientes os três destaques de imagem na janela de sete dias e o tamanho dos pesos do líder sem presumir uma quantização.
-
-\subsection{Claude Code}
-Conferir os parâmetros da função \texttt{consultar}. A categoria é \texttt{imagem}, o indicador é \texttt{tendencias} e o limite é três. A segunda chamada usa o identificador completo do líder. Na captura, um filtro de terminal seleciona os nomes e parâmetros das ferramentas e a resposta final do fluxo de eventos JSON do cliente.
-
-\captura{1}{0 0 0 0}{mcp-claude}{Claude Code em modo de consulta. As chamadas ao servidor ModelRadar precedem a resposta com os links dos três modelos.}
-
-\subsection{GPT pelo OpenAI Codex}
-Repetir a pergunta no Codex autenticado pelo ChatGPT. Procurar a indicação \texttt{completed} junto às ferramentas \texttt{consultar} e \texttt{estimar\_vram}. A Figura~9 registra o terminal do cliente. O teste não exigiu publicar o servidor MCP na internet.
-
-\captura{1}{0 0 0 0}{mcp-codex}{Resultado do GPT no Codex. A resposta diferencia o tamanho dos pesos do consumo adicional durante a execução.}
+\section{Testar a mesma pergunta em dois provedores}
+Com a coleta concluída, executar \texttt{docker compose exec runner python -m src.sizes}. O comando complementa os tamanhos ausentes com o inventário de arquivos da revisão coletada. Não há transferência de pesos. Abrir o Claude Code e o Codex com acesso somente à ferramenta \texttt{destaques} do servidor MCP local.
 
 \medskip
-\noindent\etapa{Conferência.} Os dois clientes retornaram Qwen/Qwen-Image-2.1 (51), krea/Krea-2-Turbo (42) e speridlabs/iris-360 (38). O valor de 13,25 GiB corresponde aos arquivos do primeiro colocado. A janela encerra em 22/12/2026 e contém apenas um dia com dados. As pontuações são do Hub e ainda não permitem medir o crescimento diário local.
+\noindent\etapa{Pergunta resumida.} Quais são os cinco modelos mais baixados de cada uma das seis categorias? Indicar um diferencial breve, downloads, curtidas, tamanho e link de cada modelo. Informar a cobertura e identificar a origem do tamanho. Repetir o texto integral de \texttt{docs/testes/pergunta.txt} nos dois clientes.
+
+\subsection{Claude Code}
+\captura{1}{0 0 0 0}{mcp-claude}{Chamada MCP e primeira tabela da resposta do Claude Code, com o Markdown renderizado para leitura.}
+
+\subsection{GPT pelo OpenAI Codex}
+\captura{1}{0 0 0 0}{mcp-codex}{Evento de conclusão da consulta e primeira tabela da resposta do Codex, com a mesma apresentação.}
+
+\subsection{Confrontar as respostas com a Gold}
+Executar \texttt{scripts/conferir\_respostas.py} no contêiner conforme \texttt{docs/validacao.md}. O teste compara categoria, posição, identificador, URL, downloads, curtidas, tamanho e origem. Para o diferencial, verificar o preenchimento e ler as descrições. Frases diferentes podem descrever a mesma característica.
+
+\captura{.69}{0 0 0 0}{conferencia}{As duas respostas passaram na comparação dos campos objetivos. As respostas estão em \texttt{docs/testes/}.}
+
+\medskip
+\noindent\etapa{Cobertura dos tamanhos.} Para 11 dos 30 modelos, o Hub informou o total SafeTensors. Para outros 18, a consulta encontrou o maior arquivo elegível da revisão, sem somar variantes ou usar fragmentos numerados. Um repositório permaneceu sem medida. Para estimar o espaço necessário, confirmar os componentes na ficha do modelo.
 
 \clearpage
 \section{Receber o boletim em uma caixa de teste}
-Para verificar a entrega sem usar uma conta pessoal, subir o Mailpit em um projeto Compose separado. O teste utiliza uma cópia da Gold, uma reserva de envio independente e endereços no domínio de teste \texttt{example.invalid}. O SMTP recebe a mensagem por TLS. A caixa fica acessível somente na máquina local.
+Usar o Mailpit com uma cópia da Gold e uma reserva de envio independente. O SMTP recebe por TLS. O ensaio seleciona os cinco modelos de imagem mais baixados. As preferências da conta pessoal permanecem intactas.
 
 \begin{lstlisting}
 docker compose -f compose.email.yml up -d mailpit
@@ -262,15 +266,16 @@ docker compose -f compose.email.yml run --no-deps --rm boletim
 \end{lstlisting}
 
 \subsection{Verificar a entrega única}
-Abrir \url{http://127.0.0.1:8025}. Após duas solicitações para a mesma semana, verificar a contagem da pasta \textit{Inbox} e o assunto. A primeira enviou o boletim e a segunda identificou o envio anterior.
+Abrir \url{http://127.0.0.1:8025}. A primeira solicitação enviou o boletim. A segunda reconheceu a reserva da semana e evitou uma duplicação. Conferir a pasta de entrada e o assunto.
 
-\captura{1}{0 1030 0 0}{caixa-mailpit}{Caixa local com uma mensagem para a semana ISO 52, mesmo após repetir o comando.}
+\captura{1}{0 1065 0 0}{caixa-mailpit}{Caixa local após duas solicitações para a semana ISO 52.}
 
-\subsection{Ler os resultados da seleção}
-Abrir a mensagem. O teste selecionou somente imagens, com dois resultados de tendências e dois de criação recente. Comparar os nomes e a pontuação dos dois primeiros destaques com as consultas dos agentes.
+\subsection{Examinar a mensagem recebida}
+Abrir a aba HTML e comparar os valores com a tabela de imagens da página 10. Alternar para \textit{Text} para conferir a alternativa sem formatação. Validar o corpo em larguras de 375 e 640 pixels e verificar os links das cinco fichas.
 
-\captura{.83}{450 310 0 78}{boletim-mailpit}{Mensagem recebida no Mailpit. O corpo informa cobertura, referência de downloads, tendências, estimativa dos pesos e links para os repositórios.}
+\captura{.82}{500 149 25 80}{boletim-mailpit}{Boletim entregue ao Mailpit. Cada modelo traz a origem, uma característica, os contadores e o acesso à ficha.}
 
 \medskip
-\noindent\etapa{Limite do ensaio.} A caixa pessoal exige configuração do remetente. Consultar \texttt{docs/validacao.md} para ativar o SMTP do provedor e registrar a entrega sem expor credenciais.
+\noindent\etapa{Interpretação.} O primeiro colocado teve 10.565.067 downloads e 1.409 curtidas. O quarto teve menos downloads e 8.487 curtidas. Para escolher um candidato a teste, considerar também o formato e o uso pretendido.
+\input{destaques}
 \end{document}

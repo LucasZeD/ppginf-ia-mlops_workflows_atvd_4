@@ -23,7 +23,7 @@ A coleta diária e a prévia semanal funcionam sem credenciais de IA. Para ativa
 
 ## Pitch em vídeo
 
-[Abrir ou baixar o pitch de 6 min 12 s](divulgation/ModelRadar.mp4). Se o navegador do repositório não exibir o vídeo, selecionar **Download raw file** ou abrir `divulgation/ModelRadar.mp4` após clonar o projeto. O MP4 contém vídeo H.264 e áudio AAC. O acesso acompanha o do repositório. A narração é sintética em português, produzida localmente com Piper. A gravação do disparo real começa em **02:34**. O vídeo e as quatro primeiras páginas do relatório documentam a versão inicial, com seis consultas. As páginas 5 a 8 mostram a ampliação para 18 consultas, os testes com os agentes e o boletim semanal. O [texto para a nova edição do pitch](divulgation/atualizacao_pitch.md) reúne as falas e as capturas por trecho.
+[Abrir ou baixar o pitch de 6 min 12 s](divulgation/ModelRadar.mp4). Se o navegador do repositório não exibir o vídeo, selecionar **Download raw file** ou abrir `divulgation/ModelRadar.mp4` após clonar o projeto. O MP4 contém vídeo H.264 e áudio AAC. O acesso acompanha o do repositório. A narração é sintética em português, produzida localmente com Piper. A gravação do disparo real começa em **02:34**. O vídeo e as quatro primeiras páginas do relatório documentam a versão inicial, com seis consultas. As páginas 5 a 10 mostram a ampliação para 18 consultas, os testes com os agentes e o boletim semanal, com as seis tabelas de destaques. O [texto para a nova edição do pitch](divulgation/atualizacao_pitch.md) reúne as falas e as capturas por trecho.
 
 ## Executar do zero
 
@@ -53,7 +53,7 @@ docker compose exec runner python -m src.check
 | `dados/bronze/AAAA-MM-DD.json` | Data, limite e respostas originais por filtro da última coleta completa |
 | `dados/silver/radar.sqlite` | Catálogo e observações diárias |
 | `dados/gold/radar.sqlite` | Indicadores e visões SQL de tendências, crescimento e lançamentos |
-| `dados/gold/semana-AAAA-MM-DD.txt` | Boletim criado pelo fluxo semanal ou por `docker compose exec runner python -m src.briefing` |
+| `dados/gold/semana-AAAA-MM-DD.html` e `.txt` | Boletim criado pelo fluxo semanal ou por `docker compose exec runner python -m src.briefing` |
 | `dados/gold/AAAA-MM-DD.md` | Cobertura, ranking, comparação histórica e links dos modelos |
 
 Para encerrar, executar `docker compose down`. O volume nomeado conserva o histórico do Prefect e a pasta `dados/` continua no computador. O agendamento depende dos serviços em execução. Evitar a opção `-v` para preservar o volume.
@@ -130,6 +130,12 @@ Após ampliar a coleta, a execução `attentive-kittiwake` registrou 172 modelos
 
 ![Prévia da cobertura diária e do ranking de geração de texto](latex/figuras/gold.png)
 
+## Explorar o Top 5 e o boletim
+
+Após a coleta, executar `docker compose exec runner python -m src.sizes` para completar os tamanhos ausentes no Top 5 a partir do inventário público da revisão. Executar `docker compose exec runner python -m src.briefing` e abrir o HTML da semana em `dados/gold`. O boletim preserva a versão em texto e o destinatário configurado localmente.
+
+Pedir aos agentes a [mesma consulta](docs/testes/pergunta.txt). Conferir as respostas completas do [Claude Code](docs/testes/claude.md) e do [GPT no Codex](docs/testes/codex.md). O critério é o maior contador de downloads observado na janela, com desempate por curtidas e identificador. O tamanho corresponde ao total SafeTensors ou a um arquivo identificado, que pode ser só um componente. A estimativa de VRAM exige considerar a execução.
+
 ## Verificar o funcionamento
 
 Executar a suíte na imagem construída. Os testes usam [amostra controlada](tests/amostra.json), diretórios temporários e um servidor Prefect de teste. Acionar uma das opções abaixo.
@@ -151,8 +157,8 @@ A segunda opção supõe o nome padrão do projeto Compose. Para inspecionar os 
 | Respostas HTTP controladas | Recuperação de 503 e 429. Três 503 consecutivos encerraram o fluxo em `Failed`. HTTP 400 e lista vazia falharam sem repetição |
 | Coleta ampliada | 178 identificadores distintos no dia e 53 repositórios com data de criação em 22/12. Uma única data real, sem ranking local de crescimento |
 | Boletim semanal | Execução `immortal-crow` concluída com prévia local. No ensaio SMTP com TLS, o [Mailpit recebeu um boletim](latex/figuras/boletim-mailpit.png) em duas solicitações na mesma semana |
-| Agentes via MCP | [Claude Code](latex/figuras/mcp-claude.png) e [GPT no Codex](latex/figuras/mcp-codex.png) identificaram os mesmos três destaques de imagem e estimaram 13,25 GiB de pesos para o líder |
-| Suíte ampliada sem rede | [19 testes aprovados em 15,12 s](latex/figuras/testes-ampliados.png), incluindo migração, comparação entre datas e MCP por stdio |
+| Agentes via MCP | [Claude Code](latex/figuras/mcp-claude.png) e [GPT no Codex](latex/figuras/mcp-codex.png) retornaram cinco modelos por categoria. [30 linhas conferidas por cliente](latex/figuras/conferencia.png) |
+| Suíte ampliada sem rede | [24 testes aprovados em 16,78 s](latex/figuras/testes-ampliados.png), incluindo migração, comparação entre datas e MCP por stdio |
 
 Para repetir a consulta nos dois clientes e receber o boletim em uma caixa local sem credenciais pessoais de e-mail, seguir o [guia de testes e capturas](docs/validacao.md).
 
