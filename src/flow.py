@@ -5,10 +5,11 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 
 import httpx
-from prefect import flow, task
+from prefect import flow, serve, task
 from prefect.schedules import Cron
 
 from src.bronze import collect
+from src.briefing import weekly
 from src.gold import report
 from src.silver import persist
 
@@ -46,7 +47,21 @@ def radar(reference_date: date | None = None, limit: int = 10) -> str:
     return str(gold(database, day, limit))
 
 
+@flow(name="Boletim", log_prints=True)
+def bulletin():
+    """Gerar o resumo semanal e enviar somente com autorização na configuração local."""
+    result = weekly(send=True)
+    print(result)
+    return result
+
+
 if __name__ == "__main__":
-    # Serializar execuções para proteger o banco local e os arquivos diários.
-    radar.serve(name="diario", limit=1, global_limit=1, pause_on_shutdown=False,
-                schedule=Cron(os.getenv("RADAR_CRON", "0 8 * * *"), timezone="America/Sao_Paulo"))
+    # Compartilhar o executor e serializar a coleta e a publicação semanal.
+    zone = "America/Sao_Paulo"
+    serve(
+        radar.to_deployment(name="diario", concurrency_limit=1,
+                            schedule=Cron(os.getenv("RADAR_CRON", "0 8 * * *"), timezone=zone)),
+        bulletin.to_deployment(name="semanal", concurrency_limit=1,
+                               schedule=Cron(os.getenv("BOLETIM_CRON", "0 9 * * 1"), timezone=zone)),
+        limit=1, pause_on_shutdown=False,
+    )

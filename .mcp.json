@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "modelradar": {
+      "type": "stdio",
+      "command": "docker",
+      "args": ["exec", "-i", "modelradar-runner-1", "python", "-m", "src.mcp_server"]
+    }
+  }
+}

@@ -1,0 +1,4 @@
+[mcp_servers.modelradar]
+command = "docker"
+args = ["exec", "-i", "modelradar-runner-1", "python", "-m", "src.mcp_server"]
+startup_timeout_sec = 30
