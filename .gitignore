@@ -1,15 +1,36 @@
+# Manter configurações locais e credenciais fora do repositório.
 .env
+.env.*
+!.env.example
 .work/
 /*-context/
+
+# Ignorar dados e bancos gerados pelo pipeline.
 dados/
-__pycache__/
-.pytest_cache/
-*.pyc
 *.db*
 *.sqlite*
+
+# Excluir ambientes virtuais, caches e resultados de testes.
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Ignorar arquivos de compilação e preservar o PDF final na raiz.
 *.aux
 *.log
 *.out
 *.synctex.gz
-latex/*.pdf
-.venv/
+*.fdb_latexmk
+*.fls
+*.bbl
+*.blg
+*.toc
+/latex/*.pdf
+
+# Manter os cortes de edição locais e preservar o vídeo de entrega.
+/divulgation/v2/
+/divulgation/v3/
