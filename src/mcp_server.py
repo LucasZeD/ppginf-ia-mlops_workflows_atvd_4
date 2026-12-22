@@ -6,6 +6,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
 from src.analytics import memory, ranking
+from src.sizes import format_size, link, measure
 from src.briefing import ALIASES, PURPOSE, analytics, digest, preferences, weekly
 
 server = FastMCP("ModelRadar", instructions=(
@@ -13,6 +14,33 @@ server = FastMCP("ModelRadar", instructions=(
     "Distinguir popularidade de qualidade e solicitar confirmação antes de enviar e-mail."
 ))
 read = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
+
+
+@server.tool(annotations=read)
+def destaques() -> dict:
+    """Listar os cinco mais baixados de cada uma das seis categorias nos últimos sete dias da Gold."""
+    with closing(analytics()) as db:
+        end = db.execute("SELECT max(reference_date) FROM indicadores").fetchone()[0]
+        if not end:
+            raise ValueError("Aguardar a primeira coleta.")
+        days = db.execute("""
+            SELECT count(DISTINCT reference_date) FROM indicadores
+            WHERE reference_date BETWEEN date(?, '-6 days') AND ?
+        """, (end, end)).fetchone()[0]
+        groups = {}
+        for alias, category in ALIASES.items():
+            groups[alias] = []
+            for row in ranking(db, end, category, "popularidade", 5, 7):
+                size, source = measure(row)
+                groups[alias].append({
+                    "url": link(row), "data": row["reference_date"],
+                    "downloads": row["downloads"], "curtidas": row["likes"],
+                    "tamanho": format_size(size), "origem": source,
+                    "caracteristicas": row["descricao"] or PURPOSE[category],
+                })
+    return {"ate_utc": end, "dias_observados": days, "categorias": groups,
+            "criterio": "Pico do contador de downloads por modelo em sete dias. Curtidas da mesma data.",
+            "tamanho": "Total SafeTensors ou um arquivo individual identificado. Não representa a VRAM."}
 
 
 @server.tool(annotations=read)

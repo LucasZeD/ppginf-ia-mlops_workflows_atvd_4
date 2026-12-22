@@ -1,4 +1,4 @@
-name: modelradar-email
+name: modelradar-boletim
 services:
   certificado:
     image: prefecthq/prefect:3.7.6-python3.12
@@ -50,7 +50,7 @@ services:
         from src.briefing import preferences, weekly
         Path("dados/gold").mkdir(exist_ok=True)
         copyfile("/origem/radar.sqlite", "dados/gold/radar.sqlite")
-        preferences(["imagem"], ["tendencias", "lancamentos"], 2)
+        preferences(["imagem"], ["popularidade"], 5)
         print(weekly(send=True))
 
 volumes:

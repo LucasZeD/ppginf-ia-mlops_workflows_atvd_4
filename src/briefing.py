@@ -10,7 +10,8 @@ from datetime import UTC, date, datetime, timedelta
 from email.message import EmailMessage
 from pathlib import Path
 
-from src.analytics import INDICATORS, metric, ranking, read_db
+from src.analytics import INDICATORS, ranking, read_db
+from src.newsletter import render
 from src.bronze import CATEGORIES, publish
 
 ROOT = Path("dados")
@@ -74,7 +75,7 @@ def period(end=None):
     return (last - timedelta(days=6)).isoformat(), last.isoformat()
 
 
-def digest(end=None):
+def edition(end=None):
     start, stop = period(end)
     rules = preferences()
     with closing(analytics()) as db:
@@ -84,45 +85,21 @@ def digest(end=None):
         """, (start, stop)).fetchall()
         if not dates:
             raise ValueError("Sem dados na semana. Conferir a coleta antes de enviar.")
-        lines = [f"ModelRadar | {start} a {stop} (UTC)",
-                 f"Cobertura: {len(dates)} de 7 dias. Última observação: {dates[-1][0]}.",
-                 "Destaques pelo maior valor observado no período. Alta calculada entre dias consecutivos."]
+        sections = []
         for alias in rules["categorias"]:
             category = ALIASES[alias]
-            lines.extend(["", CATEGORIES[category].upper(), PURPOSE[category]])
-            leaders = ranking(db, stop, category, "popularidade", 1, 7)
-            if leaders:
-                leader = leaders[0]
-                lines.append(f"Referência por downloads: {leader['model_id']} ({leader['downloads']}).")
             for indicator in rules["indicadores"]:
                 rows = ranking(db, stop, category, indicator, rules["limite"], 7)
-                if not rows:
-                    continue
-                lines.append(INDICATORS[indicator])
-                for r in rows:
-                    when = "" if indicator == "lancamentos" else f" | {r['reference_date']}"
-                    lines.append(f"* {r['model_id']} | {metric(r, indicator)}{when}")
-                    lines.append(f"  https://huggingface.co/{r['model_id']}")
-                    if r["descricao"]:
-                        lines.append(f"  Indicações das tags: {r['descricao']}.")
-                    if r["weight_bytes"]:
-                        lines.append(f"  Arquivos SafeTensors ≈ {r['weight_bytes'] / 2**30:.2f} GiB.")
-                    if leaders and r["model_id"] != leader["model_id"]:
-                        # Comparar sinais da mesma tarefa e data, sem presumir ganho de precisão.
-                        other = db.execute("""
-                            SELECT trending_score FROM indicadores
-                            WHERE model_id=? AND category=? AND reference_date=?
-                        """, (leader["model_id"], category, r["reference_date"])).fetchone()
-                        if other and other[0] is not None and r["trending_score"] is not None:
-                            lines.append(f"  Tendência no Hub: {r['trending_score']} contra "
-                                         f"{other[0]} de {leader['model_id']} na mesma data.")
-        lines.extend(["", "Criação indica a data do repositório. Amostra limitada por filtro.",
-                      "Popularidade e tendência não comprovam qualidade. Para comparar desempenho, "
-                      "exigir testes equivalentes. A memória indicada exclui o custo da execução."])
-        return "\n".join(lines)
+                if rows:
+                    sections.append((CATEGORIES[category], indicator, rows))
+    return render(start, stop, len(dates), sections)
 
 
-def deliver(body: str, end: date):
+def digest(end=None):
+    return edition(end)[0]
+
+
+def deliver(body: str, end: date, html: str):
     # Restringir o destinatário à configuração local e reservar uma entrega por semana ISO.
     if os.getenv("RADAR_EMAIL") != "1":
         return "Envio desativado. Prévia disponível localmente."
@@ -135,6 +112,7 @@ def deliver(body: str, end: date):
     msg["Subject"] = f"ModelRadar | Destaques de {week}"
     msg["From"], msg["To"] = user, recipient
     msg.set_content(body)
+    msg.add_alternative(html, subtype="html")
     with closing(config()) as db:
         with db:
             claimed = db.execute("INSERT OR IGNORE INTO deliveries VALUES (?, 'reservado')", (week,))
@@ -163,10 +141,11 @@ def deliver(body: str, end: date):
 
 def weekly(send=False):
     end = datetime.now(UTC).date()
-    body = digest(end)
+    body, html = edition(end)
     path = ROOT / "gold" / f"semana-{end}.txt"
     publish(path, body)
-    return f"{path} | {deliver(body, end)}" if send else str(path)
+    publish(path.with_suffix(".html"), html)
+    return f"{path} | {deliver(body, end, html)}" if send else str(path)
 
 
 if __name__ == "__main__":

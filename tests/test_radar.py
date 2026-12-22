@@ -27,7 +27,7 @@ def batch(root, day, n):
     rows = [{"id": "lab/base", "downloads": 1000 + n, "trendingScore": 2},
             {"id": "lab/novo", "downloads": 10 + n * 20, "trendingScore": 42,
              "createdAt": day + "T12:00:00Z", "safetensors": {"total": 2**30, "totalFileSize": 2**31}}]
-    samples = {"downloads": {IMAGE: rows, "automatic-speech-recognition": [{"id": "lab/voz"}]},
+    samples = {"downloads": {IMAGE: rows, "automatic-speech-recognition": [{"id": "lab/voz", "downloads": 7}]},
                "trendingScore": {IMAGE: [rows[1]]},
                "createdAt": {IMAGE: [{"id": "lab/zero", "downloads": n}]}}
     path = root / "bronze" / f"{day}.json"
@@ -94,7 +94,8 @@ def test_preferencias_e_janela(data):
     body = briefing.digest()
     assert "RECONHECIMENTO DE FALA" not in body and "lab/novo" in body
     assert "Tendências do Hub" not in body
-    assert "2 de 7 dias" in body and "42 contra 2" in body
+    assert "2 de 7 dias" in body and "Alta diária de +20" in body
+    assert "score" not in body and "42 contra 2" not in body
     with pytest.raises(ValueError):
         briefing.preferences(categorias=["inexistente"])
     assert briefing.preferences()["categorias"] == ["imagem"]
@@ -116,7 +117,10 @@ def test_email_sem_envio_real(data, monkeypatch):
     assert "já enviado" in enviar_boletim(True)
     sent = smtp.return_value.__enter__.return_value.send_message
     sent.assert_called_once()
-    assert "lab/novo" in sent.call_args.args[0].get_content()
+    msg = sent.call_args.args[0]
+    assert msg.get_content_type() == "multipart/alternative"
+    assert "lab/novo" in msg.get_body(("plain",)).get_content()
+    assert "https://huggingface.co/lab/novo" in msg.get_body(("html",)).get_content()
 
 
 def test_telegram_e_contexto_local(data, monkeypatch):
@@ -141,7 +145,9 @@ def test_mcp_stdio(data, tmp_path):
                                        cwd=tmp_path, env={"PYTHONPATH": str(Path(__file__).resolve().parents[1])})
         async with stdio_client(params) as (read, write), ClientSession(read, write) as client:
             await client.initialize()
-            assert len((await client.list_tools()).tools) == 6
+            assert "destaques" in {t.name for t in (await client.list_tools()).tools}
+            top = await client.call_tool("destaques", {})
+            assert not top.isError and "lab/base" in top.content[0].text
             changed = await client.call_tool("alterar_regras", {"categorias": ["imagem"]})
             assert not changed.isError
             preview = await client.call_tool("previa_semanal", {})

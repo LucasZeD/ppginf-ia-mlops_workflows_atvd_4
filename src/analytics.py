@@ -28,8 +28,12 @@ CREATE TABLE IF NOT EXISTS indicadores (
     downloads INTEGER, likes INTEGER, trending_score INTEGER,
     created_at TEXT, previous_date TEXT, delta INTEGER, growth_pct REAL,
     parameters INTEGER, weight_bytes INTEGER, license TEXT, formats TEXT,
-    descricao TEXT,
+    descricao TEXT, revision TEXT,
     PRIMARY KEY (reference_date, category, model_id)
+);
+CREATE TABLE IF NOT EXISTS arquivos (
+    model_id TEXT, revision TEXT, filename TEXT, size_bytes INTEGER,
+    PRIMARY KEY (model_id, revision)
 );
 CREATE VIEW IF NOT EXISTS tendencias AS
     SELECT * FROM indicadores WHERE trending_score > 0;
@@ -44,6 +48,14 @@ def describe(metadata):
     # Usar somente marcadores conhecidos e a linhagem explícita informada no Hub.
     tags = json.loads(metadata).get("tags", [])
     features = {
+        "comfyui": "integração com ComfyUI", "fp8": "precisão FP8",
+        "invoices": "leitura de faturas", "layoutlm": "análise do layout com LayoutLM",
+        "donut": "arquitetura Donut", "vision-encoder-decoder": "codificador visual e decodificador",
+        "voice-cloning": "clonagem de voz", "multilingual-tts": "síntese multilíngue",
+        "coqui": "ecossistema Coqui", "ctranslate2": "execução com CTranslate2",
+        "wav2vec2": "arquitetura Wav2Vec2", "ja": "japonês", "whisper": "família Whisper",
+        "image-to-video": "animação de imagens", "diffusers": "integração com Diffusers",
+        "onnx": "formato ONNX", "tflite": "formato TFLite",
         "speaker-diarization": "identificação de quem fala em cada trecho",
         "word-timestamps": "marcação do tempo por palavra",
         "ocr": "reconhecimento de caracteres", "image-editing": "edição de imagens",
@@ -70,8 +82,11 @@ def materialize(silver: Path) -> Path:
     with closing(sqlite3.connect(target)) as db, db:
         db.execute("ATTACH DATABASE ? AS silver", (str(silver),))
         db.executescript(SCHEMA)
-        if "descricao" not in {r[1] for r in db.execute("PRAGMA table_info(indicadores)")}:
+        fields = {r[1] for r in db.execute("PRAGMA table_info(indicadores)")}
+        if "descricao" not in fields:
             db.execute("ALTER TABLE indicadores ADD COLUMN descricao TEXT")
+        if "revision" not in fields:
+            db.execute("ALTER TABLE indicadores ADD COLUMN revision TEXT")
         db.create_function("describe_model", 1, describe)
         # Recalcular o histórico pequeno em transação para incorporar datas retroativas.
         # Comparar somente dias consecutivos para evitar uma alta artificial após lacunas.
@@ -86,7 +101,7 @@ def materialize(silver: Path) -> Path:
                    json_extract(s.metadata, '$.parameters'),
                    json_extract(s.metadata, '$.weight_bytes'),
                    json_extract(s.metadata, '$.license'), json_extract(s.metadata, '$.formats'),
-                   describe_model(s.metadata)
+                   describe_model(s.metadata), json_extract(s.metadata, '$.sha')
             FROM silver.model_snapshots s
             JOIN json_each(s.metadata, '$.categories') c
             LEFT JOIN silver.model_snapshots p ON p.model_id = s.model_id
@@ -122,8 +137,8 @@ def ranking(db, end, category, indicator, limit=3, days=1):
             FROM indicadores WHERE category = :category
               AND reference_date BETWEEN :start AND :end AND {condition}
         )
-        SELECT * FROM ranked WHERE position = 1
-        ORDER BY {column} DESC, likes DESC, model_id LIMIT :limit
+        SELECT * FROM ranked LEFT JOIN arquivos USING (model_id, revision)
+        WHERE position = 1 ORDER BY {column} DESC, likes DESC, model_id LIMIT :limit
     """, dict(start=start, end=end, category=category, limit=limit))
     return [dict(row) for row in rows]
 
