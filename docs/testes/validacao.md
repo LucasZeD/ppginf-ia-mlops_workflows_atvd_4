@@ -6,12 +6,12 @@ Lucas Zegrine Duarte | lucas.zegrine@gmail.com | PUC Minas
 
 | Interface | Como conferir | Captura de 22/12/2026 |
 |---|---|---|
-| Prefect | Dois fluxos disponíveis. Coleta às 08h, boletim às segundas-feiras às 09h, horário de São Paulo | [Painel](../latex/figuras/fluxos.png) e [agenda semanal](../latex/figuras/agenda-semanal.png) |
-| Execução diária | 172 modelos no segundo lote ampliado, 178 no histórico do dia | [Logs](../latex/figuras/logs-ampliados.png) |
-| SQLite e Pytest | Integridade dos dois bancos, zero duplicatas, 24 testes aprovados sem rede | [Terminal](../latex/figuras/testes-ampliados.png) |
-| Claude Code | Chamada a `destaques` e [resposta completa](testes/claude.md) | [Claude Code](../latex/figuras/mcp-claude.png) |
-| GPT no Codex | Chamada a `destaques` e [resposta completa](testes/codex.md) | [Codex](../latex/figuras/mcp-codex.png) |
-| SMTP com TLS | Um boletim recebido no Mailpit após duas solicitações | [Caixa de entrada](../latex/figuras/caixa-mailpit.png) e [mensagem aberta](../latex/figuras/boletim-mailpit.png) |
+| Prefect | Dois fluxos disponíveis. Coleta às 08h, boletim às segundas-feiras às 09h, horário de São Paulo | [Painel](../../latex/figuras/fluxos.png) e [agenda semanal](../../latex/figuras/agenda-semanal.png) |
+| Execução diária | 172 modelos no segundo lote ampliado, 178 no histórico do dia | [Logs](../../latex/figuras/logs-ampliados.png) |
+| SQLite e Pytest | Integridade dos dois bancos, zero duplicatas, 24 testes aprovados sem rede | [Terminal](../../latex/figuras/testes-ampliados.png) |
+| Claude Code | Chamada a `destaques` e [resposta completa](claude.md) | [Claude Code](../../latex/figuras/mcp-claude.png) |
+| GPT no Codex | Chamada a `destaques` e [resposta completa](codex.md) | [Codex](../../latex/figuras/mcp-codex.png) |
+| SMTP com TLS | Um boletim recebido no Mailpit após duas solicitações | [Caixa de entrada](../../latex/figuras/caixa-mailpit.png) e [mensagem aberta](../../latex/figuras/boletim-mailpit.png) |
 
 O Claude Code e o Codex foram executados em sessões de linha de comando com acesso apenas à ferramenta `destaques`. As figuras exibem o evento MCP e a primeira tabela das respostas em Markdown renderizado. Os registros de teste mostram a saída dos comandos. A suíte offline é independente das consultas aos provedores.
 
@@ -36,7 +36,7 @@ Com o runner ativo, abrir a pasta da atividade. Confirmar com `docker compose ps
 
 Após a coleta, executar `docker compose exec runner python -m src.sizes`. O comando atualiza a Gold a partir da Silver e tenta completar os tamanhos ausentes com o maior arquivo de pesos elegível da revisão. Em outra data, os modelos e medidas podem mudar.
 
-Copiar a [pergunta integral](testes/pergunta.txt) nos dois clientes.
+Copiar a [pergunta integral](pergunta.txt) nos dois clientes.
 
 > Quais os cinco modelos mais baixados de cada tipo? Para cada modelo, incluir um diferencial breve, os downloads, as curtidas, o tamanho e o link. Informar a cobertura.
 
@@ -44,7 +44,7 @@ Na coleta de 22/12/2026, há um dia de dados na janela. Foram identificados 11 t
 
 ### Claude Code
 
-Entrar na conta no Claude Code e revisar [a configuração](../.mcp.json). Em sessão interativa, usar `/mcp` para localizar o servidor. Para limitar a ferramenta por sessão, executar no PowerShell o comando a seguir. O filtro preserva a chamada e a resposta final.
+Entrar na conta no Claude Code e revisar [a configuração](../../.mcp.json). Em sessão interativa, usar `/mcp` para localizar o servidor. Para limitar a ferramenta por sessão, executar no PowerShell o comando a seguir. O filtro preserva a chamada e a resposta final.
 
 ```powershell
 $env:PYTHONUTF8='1'
@@ -56,7 +56,7 @@ No ensaio foi usado também `--tools ""` para desabilitar ferramentas internas. 
 
 ### GPT no Codex
 
-Verificar a sessão com `codex login status`. Se necessário, executar `codex login` e selecionar o acesso pelo ChatGPT. Revisar [a configuração do projeto](../.codex/config.toml). Para repetir a consulta sem alterar a configuração persistente, executar no PowerShell e verificar a conclusão de `modelradar/destaques`.
+Verificar a sessão com `codex login status`. Se necessário, executar `codex login` e selecionar o acesso pelo ChatGPT. Os parâmetros abaixo reproduzem a configuração do projeto descrita no [guia de integrações](../guias/integracoes.md). Para repetir a consulta sem alterar a configuração persistente, executar no PowerShell e verificar a conclusão de `modelradar/destaques`.
 
 ```powershell
 $pergunta = Get-Content -Raw -Encoding UTF8 docs/testes/pergunta.txt
@@ -75,13 +75,13 @@ Com a mesma coleta usada nas respostas, executar o comando a seguir. O script l�
 docker compose run --rm --no-deps -v ./scripts:/app/scripts:ro -v ./docs/testes:/app/docs/testes:ro runner python scripts/conferir_respostas.py
 ```
 
-[Resultado da conferência das duas respostas](../latex/figuras/conferencia.png).
+[Resultado da conferência das duas respostas](../../latex/figuras/conferencia.png).
 
 ## 3. Receber o e-mail de teste sem usar a caixa pessoal
 
 Se a caixa do ensaio anterior ainda ocupar a porta 8025, interromper apenas o serviço antigo com `docker compose -p modelradar-email -f compose.email.yml stop mailpit`. A edição HTML usa o projeto `modelradar-boletim`.
 
-O [Compose de demonstração](../compose.email.yml) inicia uma caixa Mailpit local. O certificado de laboratório e os dados de teste têm volumes próprios. A configuração utiliza endereços de teste e uma cópia da Gold. Não altera o destinatário, as preferências nem a reserva de envio do serviço principal.
+O [Compose de demonstração](../../compose.email.yml) inicia uma caixa Mailpit local. O certificado de laboratório e os dados de teste têm volumes próprios. A configuração utiliza endereços de teste e uma cópia da Gold. Não altera o destinatário, as preferências nem a reserva de envio do serviço principal.
 
 ```sh
 docker compose -f compose.email.yml up -d mailpit
@@ -91,7 +91,7 @@ docker compose -f compose.email.yml run --no-deps --rm boletim
 
 1. Conferir a resposta `Boletim enviado.` na primeira execução e `Boletim já enviado nesta semana.` na segunda. Se o ensaio já tiver ocorrido na mesma semana, abrir a caixa existente.
 2. Abrir [Mailpit](http://127.0.0.1:8025) e conferir a quantidade de mensagens. Abrir o assunto **ModelRadar | Destaques de AAAA-WSS**.
-3. Conferir a janela UTC, a cobertura, os cinco mais baixados de imagem, downloads, curtidas, links e tamanhos. Verificar a aba HTML e a alternativa em texto. Comparar a mensagem em [375 pixels](../latex/figuras/email-375.png) e [640 pixels](../latex/figuras/email-640.png). A consulta usa os sete dias anteriores incluindo o dia atual, por isso exige ao menos uma coleta nesse intervalo.
+3. Conferir a janela UTC, a cobertura, os cinco mais baixados de imagem, downloads, curtidas, links e tamanhos. Verificar a aba HTML e a alternativa em texto. Comparar a mensagem em [375 pixels](../../latex/figuras/email-375.png) e [640 pixels](../../latex/figuras/email-640.png). A consulta usa os sete dias anteriores incluindo o dia atual, por isso exige ao menos uma coleta nesse intervalo.
 4. Para encerrar e limpar **apenas o laboratório**, após guardar os prints, executar `docker compose -f compose.email.yml down -v`. O comando exclui as mensagens, o certificado e a reserva desse ensaio. O certificado dura dois dias. Usar um laboratório novo para repetir o teste do zero.
 
 Referência do [Mailpit para autenticação e TLS](https://mailpit.axllent.org/docs/configuration/runtime-options/).
@@ -113,7 +113,7 @@ As etapas abaixo só são necessárias para comprovar recebimento externo ou mos
 ### Claude Desktop
 
 1. Acessar **Settings > Developer > Edit Config** no menu do aplicativo. No Windows, a configuração fica em `%APPDATA%\Claude\claude_desktop_config.json`.
-2. Dentro de `mcpServers`, incorporar a entrada `modelradar` do [arquivo do projeto](../.mcp.json), preservando outros servidores. Usar os campos `command` e `args`.
+2. Dentro de `mcpServers`, incorporar a entrada `modelradar` do [arquivo do projeto](../../.mcp.json), preservando outros servidores. Usar os campos `command` e `args`.
 3. Reiniciar totalmente o aplicativo, conferir o servidor, fazer a pergunta da seção 2 e aprovar apenas a consulta de destaques. Seguir o [guia de conexão local](https://modelcontextprotocol.io/docs/develop/connect-local-servers) caso o servidor não apareça.
 
 **Print complementar**. Salvar como `claude-desktop.png` com a pergunta, a ferramenta expandida e a resposta. Ocultar o menu de conversas anteriores.

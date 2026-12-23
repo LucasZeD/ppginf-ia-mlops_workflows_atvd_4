@@ -1,0 +1,46 @@
+1
+00:00:00,000 --> 00:00:00,300
+[hold 0:00.300s]
+
+2
+00:00:00,300 --> 00:00:06,000
+Pedi ao Claude Code e ao GPT no Codex os cinco modelos
+mais baixados de cada categoria.
+
+3
+00:00:06,000 --> 00:00:11,700
+Os dois consultaram a mesma base pelo MCP, com acesso
+apenas à ferramenta de destaques.
+
+4
+00:00:11,700 --> 00:00:17,800
+A resposta traz um diferencial, os downloads, as
+curtidas, o tamanho e o link de cada modelo.
+
+5
+00:00:17,800 --> 00:00:23,000
+Em documentos, por exemplo, o segundo modelo se destaca
+pela leitura de faturas.
+
+6
+00:00:23,000 --> 00:00:27,400
+Em cada cliente, as trinta linhas coincidiram com os
+dados da Gold.
+
+7
+00:00:27,400 --> 00:00:28,100
+[hold 0:00.700s]
+
+8
+00:00:28,100 --> 00:00:34,600
+O tamanho exige atenção: onze totais SafeTensors,
+dezoito arquivos individuais e um caso sem medida.
+
+9
+00:00:34,600 --> 00:00:40,600
+Um arquivo pode ser só um componente. Por isso, tamanho
+não é a memória de vídeo necessária.
+
+10
+00:00:40,600 --> 00:00:40,900
+[hold 0:00.300s]

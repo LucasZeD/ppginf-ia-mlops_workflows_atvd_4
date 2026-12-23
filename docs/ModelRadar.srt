@@ -1,484 +1,485 @@
 1
-00:00:00,370 --> 00:00:03,525
+00:00:00,370 --> 00:00:03,205
 Um modelo de IA apareceu hoje entre os mais
 baixados.
 
 2
-00:00:03,550 --> 00:00:05,860
+00:00:03,230 --> 00:00:05,230
 Ele é novo, ou só ficou popular agora?
 
 3
-00:00:06,137 --> 00:00:07,952
+00:00:05,770 --> 00:00:07,545
 O ModelRadar responde com histórico:
 
 4
-00:00:07,977 --> 00:00:11,127
+00:00:07,570 --> 00:00:10,480
 observa o catálogo público do Hugging Face
 todos os dias.
 
 5
-00:00:11,737 --> 00:00:15,507
+00:00:11,270 --> 00:00:15,220
 É o trabalho final da disciplina de
 Orquestração de Workflow, na PUC Minas.
 
 6
-00:00:16,770 --> 00:00:20,090
+00:00:16,303 --> 00:00:19,603
 Pense em uma equipe que escolhe modelos para
 transcrever entrevistas.
 
 7
-00:00:20,770 --> 00:00:24,860
+00:00:20,303 --> 00:00:24,533
 Hoje ela anota dez opções. Amanhã, um nome
 diferente aparece no topo.
 
 8
-00:00:25,137 --> 00:00:28,577
+00:00:24,803 --> 00:00:27,613
 Sem guardar as consultas anteriores, não dá
 para saber o que mudou.
 
 9
-00:00:29,103 --> 00:00:32,773
+00:00:28,403 --> 00:00:31,893
 E quem olha só os dez mais baixados deixa
 passar o que está subindo agora.
 
 10
-00:00:33,537 --> 00:00:35,312
+00:00:32,670 --> 00:00:34,725
 O ModelRadar separa as evidências:
 
 11
-00:00:35,337 --> 00:00:38,547
+00:00:34,750 --> 00:00:38,020
 primeira observação, criação do repositório e
 nova revisão.
 
 12
-00:00:39,137 --> 00:00:43,207
+00:00:38,303 --> 00:00:42,203
 Assim, a equipe decide o que investigar com
 base em fatos, não em impressões.
 
 13
-00:00:44,337 --> 00:00:48,687
+00:00:43,503 --> 00:00:48,163
 A solução é um pipeline de dados orquestrado
 pelo Prefect, em três camadas.
 
 14
-00:00:48,970 --> 00:00:50,455
+00:00:48,437 --> 00:00:50,042
 A Bronze faz dezoito consultas:
 
 15
-00:00:50,480 --> 00:00:53,960
+00:00:50,067 --> 00:00:53,307
 seis categorias do Hugging Face, cada uma em
 três listas.
 
 16
-00:00:54,237 --> 00:00:56,712
+00:00:53,670 --> 00:00:55,945
 Os mais baixados, as tendências do Hub e os
 
 17
-00:00:56,737 --> 00:01:00,237
+00:00:55,970 --> 00:00:59,040
 repositórios criados mais recentemente, até
 dez em cada.
 
 18
-00:01:00,537 --> 00:01:03,367
+00:00:59,537 --> 00:01:02,367
 A resposta original fica guardada em um JSON
 por dia.
 
 19
-00:01:03,703 --> 00:01:08,453
+00:01:02,703 --> 00:01:07,423
 A Silver valida, remove duplicatas e grava o
 histórico diário em um banco SQLite próprio.
 
 20
-00:01:08,937 --> 00:01:13,087
+00:01:07,937 --> 00:01:12,687
 A Gold calcula os indicadores em um segundo
 arquivo SQLite, separado da Silver.
 
 21
-00:01:13,637 --> 00:01:16,012
+00:01:12,970 --> 00:01:15,645
 Dela saem o relatório diário, as consultas dos
 
 22
-00:01:16,037 --> 00:01:18,967
+00:01:15,670 --> 00:01:18,540
 agentes pelo MCP e o boletim semanal por
 e-mail.
 
 23
-00:01:19,237 --> 00:01:24,357
+00:01:18,837 --> 00:01:23,887
 Só metadados públicos trafegam: nenhum peso de
 modelo é baixado, e a coleta não exige token.
 
 24
-00:01:25,237 --> 00:01:29,177
+00:01:24,837 --> 00:01:29,237
 Para quem avalia, reproduzir tudo exige um
 único comando a partir do repositório.
 
 25
-00:01:29,970 --> 00:01:32,745
+00:01:29,570 --> 00:01:32,305
 Sobem dois serviços: o servidor do Prefect,
 com
 
 26
-00:01:32,770 --> 00:01:35,880
+00:01:32,330 --> 00:01:35,080
 agenda e interface, e o runner que executa os
 fluxos.
 
 27
-00:01:36,170 --> 00:01:38,725
+00:01:35,537 --> 00:01:38,172
 O runner espera o servidor ficar saudável e
 registra
 
 28
-00:01:38,750 --> 00:01:41,180
+00:01:38,197 --> 00:01:40,567
 sozinho a coleta diária e o boletim semanal.
 
 29
-00:01:41,937 --> 00:01:45,592
+00:01:41,303 --> 00:01:44,188
 A coleta não precisa de fila, banco extra nem
 credencial.
 
 30
-00:01:45,617 --> 00:01:48,097
+00:01:44,213 --> 00:01:46,673
 E-mail e contas de IA são opcionais.
 
 31
-00:01:48,970 --> 00:01:54,280
+00:01:47,570 --> 00:01:52,970
 No Prefect, em tema claro, dois fluxos estão
 prontos: a coleta diária e o boletim semanal.
 
 32
-00:01:54,570 --> 00:01:58,320
+00:01:53,270 --> 00:01:56,580
 A coleta roda às oito da manhã, todos os dias,
 no horário de São Paulo.
 
 33
-00:01:58,803 --> 00:02:01,683
+00:01:57,370 --> 00:02:00,080
 O boletim sai às segundas-feiras, às nove
 horas.
 
 34
-00:02:01,970 --> 00:02:05,900
+00:02:00,370 --> 00:02:04,620
 O limite de concorrência é um: se dois pedidos
 chegam juntos, o segundo espera.
 
 35
-00:02:06,670 --> 00:02:10,890
+00:02:05,070 --> 00:02:09,660
 Assim, nunca há duas gravações disputando o
 mesmo banco ou o mesmo arquivo do dia.
 
 36
-00:02:11,537 --> 00:02:15,347
+00:02:09,937 --> 00:02:14,017
 Horários e porta mudam com uma linha no
 arquivo de ambiente, sem alterar o código.
 
 37
-00:02:16,737 --> 00:02:21,507
+00:02:15,403 --> 00:02:19,993
 Agora, uma execução real. Em Run, Quick run, o
 Prefect cria uma nova rodada.
 
 38
-00:02:21,803 --> 00:02:26,453
+00:02:20,270 --> 00:02:24,860
 A rodada passa de agendada para em execução, e
 as três tarefas aparecem no gráfico.
 
 39
-00:02:26,737 --> 00:02:30,997
+00:02:25,137 --> 00:02:29,367
 Em cerca de três segundos, Bronze, Silver e
 Gold terminam como concluídas.
 
 40
-00:02:31,270 --> 00:02:34,085
+00:02:29,637 --> 00:02:32,362
 Nos registros, cada categoria aparece três
 vezes:
 
 41
-00:02:34,110 --> 00:02:37,050
+00:02:32,387 --> 00:02:35,507
 downloads, tendência e criação, com dez itens
 cada.
 
 42
-00:02:37,337 --> 00:02:41,297
+00:02:35,803 --> 00:02:40,053
 A Bronze só publica o JSON do dia depois que
 as dezoito consultas terminam bem.
 
 43
-00:02:42,637 --> 00:02:45,422
+00:02:41,103 --> 00:02:43,985
 Na validação, duas coletas ampliadas seguidas
 trouxeram
 
 44
-00:02:45,447 --> 00:02:48,687
+00:02:44,010 --> 00:02:46,683
 cento e setenta e dois modelos distintos cada.
 
 45
-00:02:48,970 --> 00:02:53,520
+00:02:47,103 --> 00:02:51,993
 Seis identificadores entraram na nova seleção,
 enquanto seis anteriores ficaram de fora.
 
 46
-00:02:54,203 --> 00:02:56,718
+00:02:52,337 --> 00:02:54,792
 Como o histórico conserva todos os modelos
 vistos
 
 47
-00:02:56,743 --> 00:03:00,043
+00:02:54,817 --> 00:02:57,487
 naquela data, o dia chegou a cento e setenta e
 oito.
 
 48
-00:03:00,337 --> 00:03:02,252
+00:02:58,270 --> 00:03:00,505
 O banco confirma: cento e setenta e oito
 
 49
-00:03:02,277 --> 00:03:05,357
+00:03:00,530 --> 00:03:03,640
 observações, todas distintas, e zero
 duplicatas.
 
 50
-00:03:06,437 --> 00:03:09,072
+00:03:04,737 --> 00:03:07,432
 Cada modelo tem uma linha por dia, com chave
 formada
 
 51
-00:03:09,097 --> 00:03:11,677
+00:03:07,457 --> 00:03:09,817
 pelo identificador e pela data de referência.
 
 52
-00:03:12,137 --> 00:03:14,712
+00:03:10,437 --> 00:03:12,832
 Um modelo que sai da lista continua no
 histórico.
 
 53
-00:03:14,737 --> 00:03:17,747
+00:03:12,857 --> 00:03:15,647
 Se voltar dias depois, o radar reconhece o
 retorno.
 
 54
-00:03:18,703 --> 00:03:23,223
+00:03:17,003 --> 00:03:20,943
 E quando a fonte falha? A Bronze tenta de novo
 após três e após dez segundos.
 
 55
-00:03:23,503 --> 00:03:28,028
+00:03:21,537 --> 00:03:25,822
 Nos testes, um erro 503 ou um limite 429 se
 recuperam:
 
 56
-00:03:28,053 --> 00:03:30,883
+00:03:25,847 --> 00:03:28,327
 dezenove chamadas para dezoito consultas.
 
 57
-00:03:31,170 --> 00:03:33,465
+00:03:28,603 --> 00:03:30,778
 Com três falhas seguidas, a execução termina
 
 58
-00:03:33,490 --> 00:03:35,960
+00:03:30,803 --> 00:03:33,673
 como Failed, e o arquivo anterior fica
 intacto.
 
 59
-00:03:36,570 --> 00:03:39,085
+00:03:34,003 --> 00:03:36,418
 Erros que não são temporários, como 400 ou uma
 
 60
-00:03:39,110 --> 00:03:41,830
+00:03:36,443 --> 00:03:39,073
 lista vazia, falham na hora, sem repetir à
 toa.
 
 61
-00:03:42,170 --> 00:03:44,745
+00:03:39,603 --> 00:03:42,038
 A suíte passou de onze para vinte e quatro
 testes,
 
 62
-00:03:44,770 --> 00:03:47,960
+00:03:42,063 --> 00:03:44,833
 aprovados em cerca de dezessete segundos, sem
 rede.
 
 63
-00:03:48,237 --> 00:03:50,532
+00:03:45,603 --> 00:03:47,778
 Ela cobre a seleção por categoria, a
 comparação
 
 64
-00:03:50,557 --> 00:03:54,197
+00:03:47,803 --> 00:03:50,833
 entre datas, o boletim em HTML e texto e o
 MCP.
 
 65
-00:03:55,070 --> 00:03:58,590
+00:03:51,803 --> 00:03:54,953
 Agora, o que a coleta ampliada revelou em
 vinte e dois de dezembro.
 
 66
-00:03:58,970 --> 00:04:04,620
+00:03:55,703 --> 00:04:01,733
 Em imagens, o Qwen Image 2.1, da organização
 Qwen, ficou em décimo primeiro por downloads.
 
 67
-00:04:04,903 --> 00:04:07,883
+00:04:02,037 --> 00:04:05,137
 Na lista de tendências do Hub, ele ficou em
 primeiro lugar.
 
 68
-00:04:09,137 --> 00:04:11,892
+00:04:06,270 --> 00:04:08,885
 Se a equipe olhasse apenas os dez mais
 baixados,
 
 69
-00:04:11,917 --> 00:04:14,317
+00:04:08,910 --> 00:04:10,840
 esse repositório passaria despercebido.
 
 70
-00:04:14,603 --> 00:04:19,313
+00:04:11,437 --> 00:04:16,027
 A amostra também identificou cinquenta e três
 repositórios criados naquele mesmo dia.
 
 71
-00:04:19,670 --> 00:04:22,530
+00:04:16,503 --> 00:04:19,633
 Já o crescimento exige o mesmo modelo em dois
 dias seguidos.
 
 72
-00:04:23,203 --> 00:04:27,353
+00:04:20,037 --> 00:04:24,007
 Como a coleta real tem um dia, essa conta foi
 validada com dados controlados.
 
 73
-00:04:28,403 --> 00:04:33,363
+00:04:25,237 --> 00:04:30,297
 Pedi ao Claude Code e ao GPT no Codex os cinco
 modelos mais baixados de cada categoria.
 
 74
-00:04:33,637 --> 00:04:38,647
+00:04:30,570 --> 00:04:35,140
 Os dois consultaram a mesma base pelo MCP, com
 acesso apenas à ferramenta de destaques.
 
 75
-00:04:38,937 --> 00:04:41,392
+00:04:35,703 --> 00:04:38,438
 A resposta traz um diferencial, os downloads,
 
 76
-00:04:41,417 --> 00:04:44,157
+00:04:38,463 --> 00:04:41,093
 as curtidas, o tamanho e o link de cada
 modelo.
 
 77
-00:04:44,437 --> 00:04:48,687
+00:04:41,370 --> 00:04:45,340
 Em documentos, por exemplo, o segundo modelo
 se destaca pela leitura de faturas.
 
 78
-00:04:49,137 --> 00:04:52,467
+00:04:46,070 --> 00:04:49,360
 Em cada cliente, as trinta linhas coincidiram
 com os dados da Gold.
 
 79
-00:04:53,803 --> 00:04:56,432
+00:04:50,737 --> 00:04:53,778
 O tamanho exige atenção: onze totais
 SafeTensors,
 
 80
-00:04:56,457 --> 00:04:59,453
+00:04:53,803 --> 00:04:56,677
 dezoito arquivos individuais e um caso sem
 medida.
 
 81
-00:04:59,737 --> 00:05:01,792
+00:04:56,970 --> 00:04:58,905
 Um arquivo pode ser só um componente.
 
 82
-00:05:01,817 --> 00:05:04,537
+00:04:58,930 --> 00:05:01,260
 Por isso, tamanho não é a memória de vídeo
 necessária.
 
 83
-00:05:05,737 --> 00:05:07,792
+00:05:02,637 --> 00:05:04,852
 O agente também personaliza o boletim:
 
 84
-00:05:07,817 --> 00:05:11,027
+00:05:04,877 --> 00:05:07,737
 categorias, indicadores e quantidade de
 destaques.
 
 85
-00:05:11,303 --> 00:05:13,738
+00:05:08,037 --> 00:05:10,272
 No ensaio, o boletim trouxe os cinco de imagem
 mais
 
 86
-00:05:13,763 --> 00:05:18,443
+00:05:10,297 --> 00:05:14,097
 baixados, por SMTP com TLS, a uma caixa de
 teste.
 
 87
-00:05:18,737 --> 00:05:21,272
+00:05:14,370 --> 00:05:16,965
 O primeiro tem mais de dez milhões de
 downloads.
 
 88
-00:05:21,297 --> 00:05:25,277
+00:05:16,990 --> 00:05:20,870
 Já o quarto, o Stable Diffusion XL, lidera em
 curtidas.
 
 89
-00:05:25,570 --> 00:05:30,060
+00:05:21,170 --> 00:05:25,940
 Cada nome leva à ficha no Hugging Face, e a
 mensagem se ajusta à tela do celular.
 
 90
-00:05:30,370 --> 00:05:34,920
+00:05:26,237 --> 00:05:30,977
 Pedi o envio duas vezes na mesma semana, e a
 caixa continuou com uma única mensagem.
 
 91
-00:05:35,937 --> 00:05:38,527
+00:05:31,870 --> 00:05:34,540
 Algumas decisões técnicas sustentam o projeto.
 
 92
-00:05:38,803 --> 00:05:43,773
+00:05:34,837 --> 00:05:40,137
 O Prefect organiza a coleta diária e a rotina
 semanal, com a mesma versão nos dois serviços.
 
 93
-00:05:44,203 --> 00:05:48,993
+00:05:40,437 --> 00:05:45,327
 Silver e Gold ficam em arquivos SQLite
 separados, com UPSERT e um único escritor.
 
 94
-00:05:49,270 --> 00:05:54,240
+00:05:45,603 --> 00:05:50,803
 A data de referência é fixada em UTC, e os
 arquivos são substituídos de forma atômica.
 
 95
-00:05:54,537 --> 00:05:57,252
+00:05:51,103 --> 00:05:53,418
 O boletim usa regras determinísticas e
 funciona
 
 96
-00:05:57,277 --> 00:05:59,457
+00:05:53,443 --> 00:05:55,603
 sem uma API de inteligência artificial.
 
 97
-00:05:59,737 --> 00:06:03,287
+00:05:56,237 --> 00:05:59,537
 E os agentes recebem os dados somente pelas
 ferramentas do MCP.
 
 98
-00:06:04,170 --> 00:06:08,210
+00:06:00,537 --> 00:06:04,477
 Para quem escolhe modelos, um candidato
 descoberto, com a evidência para conferir.
 
 99
-00:06:08,970 --> 00:06:13,210
+00:06:05,270 --> 00:06:09,690
 Para quem opera, agenda, novas tentativas e
 estado visível em um só lugar.
 
 100
-00:06:13,503 --> 00:06:17,473
+00:06:09,970 --> 00:06:14,060
 Para quem avalia, um comando, vinte e quatro
 testes e cada número rastreável.
 
 101
-00:06:18,103 --> 00:06:22,333
+00:06:14,570 --> 00:06:18,110
 O próximo passo é acumular dias para medir o
 crescimento real. Obrigado.
+

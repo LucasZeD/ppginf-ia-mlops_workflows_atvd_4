@@ -16,7 +16,16 @@ A descrição de cada tarefa, a linhagem e os usos reconhecidos nas tags ajudam 
 
 ## Claude Code e OpenAI Codex
 
-O servidor [MCP](../src/mcp_server.py) roda sob demanda por entrada e saída padrão no runner. Os arquivos [.mcp.json](../.mcp.json) e [.codex/config.toml](../.codex/config.toml) descrevem o mesmo comando. Os dois clientes precisam ter acesso ao Docker na máquina do projeto.
+O servidor [MCP](../../src/mcp_server.py) roda sob demanda por entrada e saída padrão no runner. O arquivo [.mcp.json](../../.mcp.json) configura o Claude Code. Para o Codex, criar localmente `.codex/config.toml` com o bloco abaixo, que repete o mesmo comando e fica fora do Git.
+
+```toml
+[mcp_servers.modelradar]
+command = "docker"
+args = ["exec", "-i", "modelradar-runner-1", "python", "-m", "src.mcp_server"]
+startup_timeout_sec = 30
+```
+
+Os dois clientes precisam ter acesso ao Docker na máquina do projeto.
 
 1. Abrir a pasta da atividade como raiz no cliente. Conferir a configuração antes de aprovar o servidor no Claude Code ou confiar no projeto no Codex.
 2. Conferir `claude mcp get modelradar` ou `codex mcp get modelradar` no terminal. Dentro do cliente, conferir as ferramentas com `/mcp`.
@@ -68,7 +77,7 @@ Sem precisão solicitada, usar o tamanho total de arquivos SafeTensors informado
 
 ## E-mail semanal
 
-O fluxo `Boletim/semanal` roda às segundas-feiras às 09h de São Paulo. Por padrão, apenas grava a prévia. Para habilitar a entrega, completar o arquivo local `.env` conforme [.env.example](../.env.example), preservando a porta já utilizada.
+O fluxo `Boletim/semanal` roda às segundas-feiras às 09h de São Paulo. Por padrão, apenas grava a prévia. Para habilitar a entrega, completar o arquivo local `.env` conforme [.env.example](../../.env.example), preservando a porta já utilizada.
 
 1. Preencher `SMTP_HOST`, `SMTP_PORT` (465 por padrão), `SMTP_USER` (endereço remetente), `SMTP_PASSWORD` e `RADAR_TO` (destinatário único). Utilizar SMTP com TLS implícito e uma credencial de aplicação compatível. Não colocar segredos em commits ou conversas.
 2. Após conferir a prévia, definir `RADAR_EMAIL=1` e executar `docker compose up -d runner`. Definir `BOLETIM_CRON` para trocar o horário. Reaplicar o Compose após mudanças no arquivo.
@@ -78,4 +87,4 @@ A reserva em `dados/config/alertas.sqlite` limita o envio a uma mensagem por sem
 
 ## Documentação dos clientes
 
-Consultar os guias do [Codex](https://developers.openai.com/codex/mcp/) e do [Claude Code](https://code.claude.com/docs/en/mcp). Ver também o [roteiro de testes e capturas](validacao.md).
+Consultar os guias do [Codex](https://developers.openai.com/codex/mcp/) e do [Claude Code](https://code.claude.com/docs/en/mcp). Ver também o [roteiro de testes e capturas](../testes/validacao.md).

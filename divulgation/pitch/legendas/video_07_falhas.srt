@@ -1,0 +1,37 @@
+1
+00:00:00,000 --> 00:00:00,300
+[hold 0:00.300s]
+
+2
+00:00:00,300 --> 00:00:05,400
+E quando a fonte falha? A Bronze tenta de novo após três
+e após dez segundos.
+
+3
+00:00:05,400 --> 00:00:11,700
+Nos testes, um erro 503 ou um limite 429 se recuperam:
+dezenove chamadas para dezoito consultas.
+
+4
+00:00:11,700 --> 00:00:17,700
+Com três falhas seguidas, a execução termina como
+Failed, e o arquivo anterior fica intacto.
+
+5
+00:00:17,700 --> 00:00:23,900
+Erros que não são temporários, como 400 ou uma lista
+vazia, falham na hora, sem repetir à toa.
+
+6
+00:00:23,900 --> 00:00:30,600
+A suíte passou de onze para vinte e quatro testes,
+aprovados em cerca de dezessete segundos, sem rede.
+
+7
+00:00:30,600 --> 00:00:36,800
+Ela cobre a seleção por categoria, a comparação entre
+datas, o boletim em HTML e texto e o MCP.
+
+8
+00:00:36,800 --> 00:00:37,100
+[hold 0:00.300s]

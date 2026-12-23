@@ -6,7 +6,12 @@ PUC Minas | Pós-graduação em Engenharia de Inteligência Artificial e MLOps |
 
 Um modelo apareceu hoje entre os mais baixados. Quando o repositório foi criado? Ele já havia aparecido antes? Houve uma revisão? O ModelRadar consulta os metadados públicos do Hugging Face, guarda observações diárias em SQLite e produz um relatório com rankings e links. Nenhum peso de modelo é transferido.
 
-[Relatório da atividade](ModelRadar.pdf) · [Resultados por categoria](resultados/) · [Requisitos e avaliação](docs/requisitos.md) · [Legendas do pitch](divulgation/ModelRadar.srt)
+| Entrega | Acesso |
+|---|---|
+| Relatório | [docs/ModelRadar.pdf](docs/ModelRadar.pdf) |
+| Pitch em vídeo (6 min 19 s) | [YouTube](https://youtu.be/2-Pq48Ue7P0) · [MP4 no repositório](docs/ModelRadar.mp4) · [legendas SRT](docs/ModelRadar.srt) |
+| Enunciado e requisitos | [Enunciado](docs/enunciado/TRABALHO_FINAL_ORQUESTRACAO.pdf) · [requisitos e avaliação](docs/enunciado/requisitos.md) |
+| Resultados | [Top 5 por categoria](resultados/) · [capturas da execução](#capturas-da-execução) |
 
 ## O que acompanhar
 
@@ -19,11 +24,13 @@ Um modelo apareceu hoje entre os mais baixados. Quando o repositório foi criado
 
 Em 22/12/2026, [Qwen/Qwen-Image-2.1](https://huggingface.co/Qwen/Qwen-Image-2.1) liderou a lista de tendências de imagens e ficou em 11º por downloads na amostra. Selecionar apenas os dez mais baixados teria deixado esse modelo de fora.
 
-A coleta diária e a prévia semanal funcionam sem credenciais de IA. Para ativar o e-mail e consultar a Gold no Claude Code ou no Codex, seguir o [guia de integrações](docs/assistente.md).
+A coleta diária e a prévia semanal funcionam sem credenciais de IA. Para ativar o e-mail e consultar a Gold no Claude Code ou no Codex, seguir o [guia de integrações](docs/guias/integracoes.md).
 
 ## Pitch em vídeo
 
-[Abrir ou baixar o pitch de 6 min 23 s](divulgation/ModelRadar.mp4). Se o navegador não exibir o vídeo, selecionar **Download raw file**. Para acompanhar com legendas, salvar o [arquivo SRT](divulgation/ModelRadar.srt) na mesma pasta do MP4. A demonstração no Prefect começa em **02:16**. A apresentação aborda as 18 consultas, a persistência, os testes de falhas, o MCP e o boletim semanal. A narração foi produzida localmente com Piper.
+[Assistir ao pitch no YouTube](https://youtu.be/2-Pq48Ue7P0) (6 min 19 s, acesso pelo link, sem login). Uma cópia está em [docs/ModelRadar.mp4](docs/ModelRadar.mp4). Se o navegador do GitHub não exibir o vídeo, selecionar **Download raw file**. Para acompanhar com legendas, salvar o [arquivo SRT](docs/ModelRadar.srt) na mesma pasta do MP4.
+
+O pitch apresenta o problema, a arquitetura Bronze, Silver e Gold, a execução com Docker Compose, a agenda e um disparo real no Prefect a partir de **02:15**. Em seguida, aborda a idempotência, o tratamento de falhas e os testes, a descoberta das 18 consultas, a consulta pelo Claude Code e pelo GPT no Codex via MCP, o boletim semanal e as decisões técnicas. A narração foi sintetizada localmente com VoxCPM2. O roteiro, as legendas e os tempos estão em [divulgation/pitch](divulgation/pitch/).
 
 ## Executar do zero
 
@@ -88,7 +95,7 @@ SQLite mantém a solução local simples, com um único escritor. A transação 
 
 A primeira gravação da Silver migra automaticamente o antigo `dados/radar.sqlite` após verificar a integridade. Parar o gravador antigo antes da atualização. Se existirem dois bancos ou arquivos de transação antigos, a migração é interrompida para evitar sobrescrita. O JSON permanece na Bronze para conservar os dados de origem.
 
-Usar [ATTACH DATABASE](https://www.sqlite.org/lang_attach.html) em uma conexão vazia, a partir da raiz, para acessar os dois arquivos pelos nomes `silver` e `gold`. Esses nomes duram enquanto a conexão estiver aberta. As tabelas e visões persistem nos arquivos. O [roteiro SQL](docs/consultas.sql) inclui exemplos de comparação entre as camadas.
+Usar [ATTACH DATABASE](https://www.sqlite.org/lang_attach.html) em uma conexão vazia, a partir da raiz, para acessar os dois arquivos pelos nomes `silver` e `gold`. Esses nomes duram enquanto a conexão estiver aberta. As tabelas e visões persistem nos arquivos. O [roteiro SQL](docs/guias/consultas.sql) inclui exemplos de comparação entre as camadas.
 
 ```sql
 ATTACH DATABASE 'dados/silver/radar.sqlite' AS silver;
@@ -159,13 +166,44 @@ A segunda opção supõe o nome padrão do projeto Compose. Para inspecionar os 
 | Boletim semanal | Execução `immortal-crow` concluída com prévia local. No ensaio SMTP com TLS, o [Mailpit recebeu um boletim](latex/figuras/boletim-mailpit.png) em duas solicitações na mesma semana |
 | Agentes via MCP | [Claude Code](latex/figuras/mcp-claude.png) e [GPT no Codex](latex/figuras/mcp-codex.png) retornaram cinco modelos por categoria. [30 linhas conferidas por cliente](latex/figuras/conferencia.png) |
 | Suíte ampliada sem rede | [24 testes aprovados em 16,78 s](latex/figuras/testes-ampliados.png), incluindo migração, comparação entre datas e MCP por stdio |
+| Clone limpo do GitHub | Em 23/12/2026 (UTC), `docker compose up --build -d` em uma pasta nova, com projeto e porta próprios. Duas coletas reais (`attentive-lizard` e `outgoing-crayfish`) concluídas. `src.check` retornou 172 observações, 172 distintos e 0 duplicatas após cada uma |
 
-Para repetir a consulta nos dois clientes e receber o boletim em uma caixa local sem credenciais pessoais de e-mail, seguir o [guia de testes e capturas](docs/validacao.md).
+Para repetir a consulta nos dois clientes e receber o boletim em uma caixa local sem credenciais pessoais de e-mail, seguir o [guia de testes e capturas](docs/testes/validacao.md).
 
 Se o deployment não aparecer, conferir `docker compose logs prefect-server runner` e verificar a porta configurada. Em caso de falha na Bronze, verificar o código HTTP e a conectividade do contêiner. Uma coleta malsucedida conserva os arquivos anteriores. Conferir a data e o estado da execução antes de interpretar o resultado.
 
 ## Relatório e referências
 
-Para recompilar com TeX Live, entrar em [latex](latex/) e executar `latexmk -pdf main.tex`. O comando resolve as citações de [refs.bib](latex/refs.bib) com BibTeX e aplica o estilo `apalike-sol` do modelo REIC. Para compilar manualmente, executar `pdflatex main.tex`, depois `bibtex main` e mais duas vezes `pdflatex main.tex`. Após a conferência, copiar `main.pdf` para a raiz como `ModelRadar.pdf`.
+Para recompilar com TeX Live, entrar em [latex](latex/) e executar `latexmk -pdf main.tex`. O comando resolve as citações de [refs.bib](latex/refs.bib) com BibTeX e aplica o estilo `apalike-sol` do modelo REIC. Para compilar manualmente, executar `pdflatex main.tex`, depois `bibtex main` e mais duas vezes `pdflatex main.tex`. Após a conferência, copiar `main.pdf` para `docs/ModelRadar.pdf`.
 
 Consultar a [listagem de modelos do Hub](https://huggingface.co/docs/huggingface_hub/en/package_reference/hf_api#huggingface_hub.HfApi.list_models), o [catálogo de tarefas](https://huggingface.co/tasks), a [execução local do Prefect](https://docs.prefect.io/v3/how-to-guides/deployment_infra/run-flows-in-local-processes), o [Docker Compose](https://docs.docker.com/compose/) e o [UPSERT do SQLite](https://www.sqlite.org/lang_upsert.html).
+
+## Capturas da execução
+
+Imagens de 22/12/2026, também usadas no [relatório](docs/ModelRadar.pdf). O [guia de testes e capturas](docs/testes/validacao.md) descreve como reproduzir cada uma.
+
+**Deployments no Prefect.** Coleta diária às 08h e boletim às segundas-feiras às 09h, horário de São Paulo.
+
+![Fluxos ModelRadar/diario e Boletim/semanal no Prefect](latex/figuras/fluxos.png)
+
+**Execução diária.** Tarefas Bronze, Silver e Gold concluídas.
+
+![Task Runs de uma execução concluída](latex/figuras/tarefas.png)
+
+**Coleta ampliada.** 172 modelos no lote e 178 identificadores no dia.
+
+![Logs da execução nickel-sparrow](latex/figuras/logs-ampliados.png)
+
+**Integridade e testes.** Bancos íntegros, zero duplicatas e 24 testes aprovados sem rede.
+
+![Verificação SQLite e Pytest no terminal](latex/figuras/testes-ampliados.png)
+
+**Agentes via MCP.** Claude Code e GPT no Codex consultando a ferramenta `destaques`.
+
+![Consulta pelo Claude Code](latex/figuras/mcp-claude.png)
+
+![Consulta pelo GPT no Codex](latex/figuras/mcp-codex.png)
+
+**Boletim semanal.** Mensagem recebida no Mailpit pelo ensaio SMTP com TLS.
+
+![Boletim aberto no Mailpit](latex/figuras/boletim-mailpit.png)

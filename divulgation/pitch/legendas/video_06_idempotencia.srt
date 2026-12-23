@@ -1,0 +1,41 @@
+1
+00:00:00,000 --> 00:00:00,300
+[hold 0:00.300s]
+
+2
+00:00:00,300 --> 00:00:07,000
+Na validação, duas coletas ampliadas seguidas trouxeram
+cento e setenta e dois modelos distintos cada.
+
+3
+00:00:07,000 --> 00:00:12,800
+Seis identificadores entraram na nova seleção, enquanto
+seis anteriores ficaram de fora.
+
+4
+00:00:12,800 --> 00:00:19,500
+Como o histórico conserva todos os modelos vistos
+naquela data, o dia chegou a cento e setenta e oito.
+
+5
+00:00:19,500 --> 00:00:25,300
+O banco confirma: cento e setenta e oito observações,
+todas distintas, e zero duplicatas.
+
+6
+00:00:25,300 --> 00:00:26,100
+[hold 0:00.800s]
+
+7
+00:00:26,100 --> 00:00:32,500
+Cada modelo tem uma linha por dia, com chave formada
+pelo identificador e pela data de referência.
+
+8
+00:00:32,500 --> 00:00:39,100
+Um modelo que sai da lista continua no histórico. Se
+voltar dias depois, o radar reconhece o retorno.
+
+9
+00:00:39,100 --> 00:00:39,400
+[hold 0:00.300s]

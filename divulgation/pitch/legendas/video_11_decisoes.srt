@@ -1,0 +1,36 @@
+1
+00:00:00,000 --> 00:00:00,300
+[hold 0:00.300s]
+
+2
+00:00:00,300 --> 00:00:03,300
+Algumas decisões técnicas sustentam o projeto.
+
+3
+00:00:03,300 --> 00:00:09,300
+O Prefect organiza a coleta diária e a rotina semanal,
+com a mesma versão nos dois serviços.
+
+4
+00:00:09,300 --> 00:00:14,600
+Silver e Gold ficam em arquivos SQLite separados, com
+UPSERT e um único escritor.
+
+5
+00:00:14,600 --> 00:00:20,200
+A data de referência é fixada em UTC, e os arquivos são
+substituídos de forma atômica.
+
+6
+00:00:20,200 --> 00:00:25,900
+O boletim usa regras determinísticas e funciona sem uma
+API de inteligência artificial.
+
+7
+00:00:25,900 --> 00:00:30,000
+E os agentes recebem os dados somente pelas ferramentas
+do MCP.
+
+8
+00:00:30,000 --> 00:00:30,300
+[hold 0:00.300s]

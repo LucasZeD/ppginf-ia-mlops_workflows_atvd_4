@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:00,300
+[hold 0:00.300s]
+
+2
+00:00:00,300 --> 00:00:06,100
+O agente também personaliza o boletim: categorias,
+indicadores e quantidade de destaques.
+
+3
+00:00:06,100 --> 00:00:12,700
+No ensaio, o boletim trouxe os cinco de imagem mais
+baixados, por SMTP com TLS, a uma caixa de teste.
+
+4
+00:00:12,700 --> 00:00:19,500
+O primeiro tem mais de dez milhões de downloads. Já o
+quarto, o Stable Diffusion XL, lidera em curtidas.
+
+5
+00:00:19,500 --> 00:00:24,800
+Cada nome leva à ficha no Hugging Face, e a mensagem se
+ajusta à tela do celular.
+
+6
+00:00:24,800 --> 00:00:30,300
+Pedi o envio duas vezes na mesma semana, e a caixa
+continuou com uma única mensagem.
+
+7
+00:00:30,300 --> 00:00:30,600
+[hold 0:00.300s]

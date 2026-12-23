@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:00,300
+[hold 0:00.300s]
+
+2
+00:00:00,300 --> 00:00:05,700
+Para quem escolhe modelos, um candidato descoberto, com
+a evidência para conferir.
+
+3
+00:00:05,700 --> 00:00:10,600
+Para quem opera, agenda, novas tentativas e estado
+visível em um só lugar.
+
+4
+00:00:10,600 --> 00:00:15,700
+Para quem avalia, um comando, vinte e quatro testes e
+cada número rastreável.
+
+5
+00:00:15,700 --> 00:00:20,400
+O próximo passo é acumular dias para medir o crescimento
+real. Obrigado.
+
+6
+00:00:20,400 --> 00:00:20,700
+[hold 0:00.300s]
