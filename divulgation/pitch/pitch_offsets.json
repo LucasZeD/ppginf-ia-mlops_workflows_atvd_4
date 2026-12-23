@@ -1,0 +1,71 @@
+{
+  "total_ms": 410500,
+  "blocks": [
+    {
+      "slug": "00_abertura",
+      "duration_ms": 17700,
+      "offset_ms": 0
+    },
+    {
+      "slug": "01_problema",
+      "duration_ms": 30200,
+      "offset_ms": 17700
+    },
+    {
+      "slug": "02_solucao",
+      "duration_ms": 44500,
+      "offset_ms": 47900
+    },
+    {
+      "slug": "03_reproduzir",
+      "duration_ms": 25100,
+      "offset_ms": 92400
+    },
+    {
+      "slug": "04_agenda",
+      "duration_ms": 30400,
+      "offset_ms": 117500
+    },
+    {
+      "slug": "05_demo",
+      "duration_ms": 27700,
+      "offset_ms": 147900
+    },
+    {
+      "slug": "06_idempotencia",
+      "duration_ms": 39400,
+      "offset_ms": 175600
+    },
+    {
+      "slug": "07_falhas",
+      "duration_ms": 37100,
+      "offset_ms": 215000
+    },
+    {
+      "slug": "08_descoberta",
+      "duration_ms": 35900,
+      "offset_ms": 252100
+    },
+    {
+      "slug": "09_agentes",
+      "duration_ms": 40900,
+      "offset_ms": 288000
+    },
+    {
+      "slug": "10_boletim",
+      "duration_ms": 30600,
+      "offset_ms": 328900
+    },
+    {
+      "slug": "11_decisoes",
+      "duration_ms": 30300,
+      "offset_ms": 359500
+    },
+    {
+      "slug": "99_final",
+      "duration_ms": 20700,
+      "offset_ms": 389800
+    }
+  ],
+  "warnings": []
+}

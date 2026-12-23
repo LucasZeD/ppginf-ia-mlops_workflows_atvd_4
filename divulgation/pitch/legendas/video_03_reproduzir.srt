@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:00,300
+[hold 0:00.300s]
+
+2
+00:00:00,300 --> 00:00:05,600
+Para quem avalia, reproduzir tudo exige um único comando
+a partir do repositório.
+
+3
+00:00:05,600 --> 00:00:12,200
+Sobem dois serviços: o servidor do Prefect, com agenda e
+interface, e o runner que executa os fluxos.
+
+4
+00:00:12,200 --> 00:00:18,600
+O runner espera o servidor ficar saudável e registra
+sozinho a coleta diária e o boletim semanal.
+
+5
+00:00:18,600 --> 00:00:24,800
+A coleta não precisa de fila, banco extra nem
+credencial. E-mail e contas de IA são opcionais.
+
+6
+00:00:24,800 --> 00:00:25,100
+[hold 0:00.300s]

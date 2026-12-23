@@ -1,0 +1,1379 @@
+{
+  "settings": {
+    "fade_ms": 300,
+    "hold_max_ms": 1000,
+    "min_total_ms": 300000,
+    "max_total_ms": 600000,
+    "resolution": [
+      1280,
+      720
+    ],
+    "fps": 30
+  },
+  "blocks": [
+    {
+      "slug": "00_abertura",
+      "cues": [
+        {
+          "type": "speech",
+          "text": "Um modelo de IA apareceu hoje entre os mais baixados. Ele é novo, ou só ficou popular agora?",
+          "duration_ms": 6000,
+          "visual": "Cartão de abertura com a pergunta",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar a pergunta"
+            },
+            {
+              "start_ms": 3200,
+              "end_ms": 4100,
+              "description": "Destacar 'novo' e 'popular agora'"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "O ModelRadar responde com histórico: observa o catálogo público do Hugging Face todos os dias.",
+          "duration_ms": 6200,
+          "visual": "Nome ModelRadar e radar animado",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar o nome ModelRadar"
+            },
+            {
+              "start_ms": 3300,
+              "end_ms": 4200,
+              "description": "Revelar a linha 'Hugging Face, todos os dias'"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "É o trabalho final da disciplina de Orquestração de Workflow, na PUC Minas.",
+          "duration_ms": 4900,
+          "visual": "Slide de autoria: nome, disciplina e instituição (nome só na tela)",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar disciplina e instituição"
+            },
+            {
+              "start_ms": 2650,
+              "end_ms": 3550,
+              "description": "Revelar autoria"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "01_problema",
+      "cues": [
+        {
+          "type": "speech",
+          "text": "Pense em uma equipe que escolhe modelos para transcrever entrevistas.",
+          "duration_ms": 4500,
+          "visual": "Lista real dos dez modelos de reconhecimento de fala",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Mostrar a lista do dia"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Hoje ela anota dez opções. Amanhã, um nome diferente aparece no topo.",
+          "duration_ms": 4500,
+          "visual": "A mesma lista com uma posição trocada (exemplo ilustrativo, rotulado)",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Animar a troca de posição"
+            },
+            {
+              "start_ms": 2450,
+              "end_ms": 3350,
+              "description": "Rotular 'exemplo ilustrativo'"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Sem guardar as consultas anteriores, não dá para saber o que mudou.",
+          "duration_ms": 4400,
+          "visual": "Interrogação sobre a lista",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Esmaecer a lista"
+            },
+            {
+              "start_ms": 2400,
+              "end_ms": 3300,
+              "description": "Revelar a interrogação"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "E quem olha só os dez mais baixados deixa passar o que está subindo agora.",
+          "duration_ms": 4900,
+          "visual": "Ranking real de imagens: linha de corte no 10º e o 11º abaixo dela",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Mostrar a linha de corte do top 10"
+            },
+            {
+              "start_ms": 2650,
+              "end_ms": 3550,
+              "description": "Destacar o 11º, fora do corte"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "O ModelRadar separa as evidências: primeira observação, criação do repositório e nova revisão.",
+          "duration_ms": 6200,
+          "visual": "Três cartões de evidência",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar cartão 1"
+            },
+            {
+              "start_ms": 2266,
+              "end_ms": 3166,
+              "description": "Revelar cartão 2"
+            },
+            {
+              "start_ms": 4332,
+              "end_ms": 5232,
+              "description": "Revelar cartão 3"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Assim, a equipe decide o que investigar com base em fatos, não em impressões.",
+          "duration_ms": 5100,
+          "visual": "Os cartões convergem para 'decidir o que investigar'",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Agrupar os cartões"
+            },
+            {
+              "start_ms": 2750,
+              "end_ms": 3650,
+              "description": "Revelar o benefício"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "02_solucao",
+      "cues": [
+        {
+          "type": "speech",
+          "text": "A solução é um pipeline de dados orquestrado pelo Prefect, em três camadas.",
+          "duration_ms": 4900,
+          "visual": "Diagrama: API, Bronze, Silver, Gold",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Desenhar a API do Hugging Face"
+            },
+            {
+              "start_ms": 2650,
+              "end_ms": 3550,
+              "description": "Desenhar as três camadas"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "A Bronze faz dezoito consultas: seis categorias do Hugging Face, cada uma em três listas.",
+          "duration_ms": 5800,
+          "visual": "Seis categorias × três ordenações = 18",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Destacar Bronze e as seis categorias"
+            },
+            {
+              "start_ms": 2133,
+              "end_ms": 3033,
+              "description": "Revelar as três listas"
+            },
+            {
+              "start_ms": 4066,
+              "end_ms": 4966,
+              "description": "Revelar 6 × 3 = 18"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Os mais baixados, as tendências do Hub e os repositórios criados mais recentemente, até dez em cada.",
+          "duration_ms": 6500,
+          "visual": "Chips sort=downloads, trendingScore, createdAt e limit=10",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Destacar downloads"
+            },
+            {
+              "start_ms": 2366,
+              "end_ms": 3266,
+              "description": "Destacar trendingScore"
+            },
+            {
+              "start_ms": 4532,
+              "end_ms": 5432,
+              "description": "Destacar createdAt e limit"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "A resposta original fica guardada em um JSON por dia.",
+          "duration_ms": 3500,
+          "visual": "Arquivo dados/bronze/2026-12-22.json",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar o arquivo JSON diário"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "A Silver valida, remove duplicatas e grava o histórico diário em um banco SQLite próprio.",
+          "duration_ms": 5800,
+          "visual": "Destaque na Silver e em dados/silver/radar.sqlite",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Destacar Silver"
+            },
+            {
+              "start_ms": 3100,
+              "end_ms": 4000,
+              "description": "Revelar o banco da Silver"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "A Gold calcula os indicadores em um segundo arquivo SQLite, separado da Silver.",
+          "duration_ms": 5200,
+          "visual": "Destaque na Gold e em dados/gold/radar.sqlite com as visões",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Destacar Gold"
+            },
+            {
+              "start_ms": 2800,
+              "end_ms": 3700,
+              "description": "Revelar o banco da Gold e as visões"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Dela saem o relatório diário, as consultas dos agentes pelo MCP e o boletim semanal por e-mail.",
+          "duration_ms": 6200,
+          "visual": "Três saídas da Gold",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar o relatório"
+            },
+            {
+              "start_ms": 2266,
+              "end_ms": 3166,
+              "description": "Revelar os agentes via MCP"
+            },
+            {
+              "start_ms": 4332,
+              "end_ms": 5232,
+              "description": "Revelar o boletim"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Só metadados públicos trafegam: nenhum peso de modelo é baixado, e a coleta não exige token.",
+          "duration_ms": 6000,
+          "visual": "Selo 'apenas metadados · sem token'",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar o selo"
+            },
+            {
+              "start_ms": 3200,
+              "end_ms": 4100,
+              "description": "Riscar o download de pesos"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "03_reproduzir",
+      "cues": [
+        {
+          "type": "speech",
+          "text": "Para quem avalia, reproduzir tudo exige um único comando a partir do repositório.",
+          "duration_ms": 5300,
+          "visual": "Terminal: docker compose up --build -d",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Digitar o comando"
+            },
+            {
+              "start_ms": 2850,
+              "end_ms": 3750,
+              "description": "Mostrar a saída de criação"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Sobem dois serviços: o servidor do Prefect, com agenda e interface, e o runner que executa os fluxos.",
+          "duration_ms": 6600,
+          "visual": "Terminal: docker compose ps",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Mostrar docker compose ps"
+            },
+            {
+              "start_ms": 3500,
+              "end_ms": 4400,
+              "description": "Destacar 'healthy'"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "O runner espera o servidor ficar saudável e registra sozinho a coleta diária e o boletim semanal.",
+          "duration_ms": 6400,
+          "visual": "Terminal: docker compose logs runner com os dois deployments",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Mostrar o log do runner"
+            },
+            {
+              "start_ms": 3400,
+              "end_ms": 4300,
+              "description": "Destacar os dois deployments"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "A coleta não precisa de fila, banco extra nem credencial. E-mail e contas de IA são opcionais.",
+          "duration_ms": 6200,
+          "visual": "Lista riscada e selo de opcionais",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar e riscar a lista"
+            },
+            {
+              "start_ms": 3300,
+              "end_ms": 4200,
+              "description": "Revelar 'opcionais'"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "04_agenda",
+      "cues": [
+        {
+          "type": "speech",
+          "text": "No Prefect, em tema claro, dois fluxos estão prontos: a coleta diária e o boletim semanal.",
+          "duration_ms": 5900,
+          "visual": "Captura real: Deployments com diario e semanal",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Destacar diario"
+            },
+            {
+              "start_ms": 3150,
+              "end_ms": 4050,
+              "description": "Destacar semanal"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "A coleta roda às oito da manhã, todos os dias, no horário de São Paulo.",
+          "duration_ms": 4700,
+          "visual": "Captura real: agenda do diario",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Aproximar a agenda diária"
+            },
+            {
+              "start_ms": 2550,
+              "end_ms": 3450,
+              "description": "Destacar a próxima execução"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "O boletim sai às segundas-feiras, às nove horas.",
+          "duration_ms": 3200,
+          "visual": "Captura real: agenda do semanal",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Aproximar a agenda semanal"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "O limite de concorrência é um: se dois pedidos chegam juntos, o segundo espera.",
+          "duration_ms": 5200,
+          "visual": "Captura real: Concurrency Limit 1",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Aproximar o limite de concorrência"
+            },
+            {
+              "start_ms": 2800,
+              "end_ms": 3700,
+              "description": "Mostrar a segunda execução aguardando"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Assim, nunca há duas gravações disputando o mesmo banco ou o mesmo arquivo do dia.",
+          "duration_ms": 5400,
+          "visual": "Esquema: duas execuções, uma em espera",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Mostrar a fila"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Horários e porta mudam com uma linha no arquivo de ambiente, sem alterar o código.",
+          "duration_ms": 5400,
+          "visual": "Tabela do README: RADAR_CRON, BOLETIM_CRON e PREFECT_PORT",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Destacar RADAR_CRON e BOLETIM_CRON"
+            },
+            {
+              "start_ms": 2900,
+              "end_ms": 3800,
+              "description": "Destacar PREFECT_PORT"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "05_demo",
+      "cues": [
+        {
+          "type": "speech",
+          "text": "Agora, uma execução real. Em Run, Quick run, o Prefect cria uma nova rodada.",
+          "duration_ms": 5000,
+          "visual": "Captura real: botão Run e Quick run",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Clicar em Run"
+            },
+            {
+              "start_ms": 2700,
+              "end_ms": 3600,
+              "description": "Clicar em Quick run"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "A rodada passa de agendada para em execução, e as três tarefas aparecem no gráfico.",
+          "duration_ms": 5400,
+          "visual": "Captura real da execução steel-stallion e histórico de estados da API",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Abrir a execução"
+            },
+            {
+              "start_ms": 2900,
+              "end_ms": 3800,
+              "description": "Mostrar Bronze, Silver e Gold no gráfico"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Em cerca de três segundos, Bronze, Silver e Gold terminam como concluídas.",
+          "duration_ms": 4900,
+          "visual": "Captura real: aba Task Runs",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Abrir Task Runs"
+            },
+            {
+              "start_ms": 2650,
+              "end_ms": 3550,
+              "description": "Destacar os três Completed"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Nos registros, cada categoria aparece três vezes: downloads, tendência e criação, com dez itens cada.",
+          "duration_ms": 6600,
+          "visual": "Captura real: aba Logs",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Abrir Logs"
+            },
+            {
+              "start_ms": 2400,
+              "end_ms": 3300,
+              "description": "Destacar as três ordenações de texto"
+            },
+            {
+              "start_ms": 4600,
+              "end_ms": 5500,
+              "description": "Destacar '10 registros coletados'"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "A Bronze só publica o JSON do dia depois que as dezoito consultas terminam bem.",
+          "duration_ms": 5200,
+          "visual": "Captura real: fim do lote de consultas",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Percorrer as consultas"
+            },
+            {
+              "start_ms": 2800,
+              "end_ms": 3700,
+              "description": "Destacar 'Finished in state Completed'"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "06_idempotencia",
+      "cues": [
+        {
+          "type": "speech",
+          "text": "Na validação, duas coletas ampliadas seguidas trouxeram cento e setenta e dois modelos distintos cada.",
+          "duration_ms": 6700,
+          "visual": "Captura real dos logs de nickel-sparrow",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Mostrar o fim do registro"
+            },
+            {
+              "start_ms": 3550,
+              "end_ms": 4450,
+              "description": "Destacar '172 modelos distintos'"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Seis identificadores entraram na nova seleção, enquanto seis anteriores ficaram de fora.",
+          "duration_ms": 5800,
+          "visual": "Esquema: dois lotes de 172, +6 e −6",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Mostrar os dois lotes"
+            },
+            {
+              "start_ms": 3100,
+              "end_ms": 4000,
+              "description": "Mostrar a troca de seis"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Como o histórico conserva todos os modelos vistos naquela data, o dia chegou a cento e setenta e oito.",
+          "duration_ms": 6700,
+          "visual": "Captura real: '178 modelos processados'",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Destacar '178 modelos processados'"
+            },
+            {
+              "start_ms": 3550,
+              "end_ms": 4450,
+              "description": "Mostrar 172 + 6 = 178"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "O banco confirma: cento e setenta e oito observações, todas distintas, e zero duplicatas.",
+          "duration_ms": 5800,
+          "visual": "Captura real do terminal de integridade",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Destacar observações e distintos"
+            },
+            {
+              "start_ms": 3100,
+              "end_ms": 4000,
+              "description": "Destacar zero duplicatas"
+            }
+          ]
+        },
+        {
+          "type": "hold",
+          "duration_ms": 800,
+          "reason": "Zero duplicatas legível"
+        },
+        {
+          "type": "speech",
+          "text": "Cada modelo tem uma linha por dia, com chave formada pelo identificador e pela data de referência.",
+          "duration_ms": 6400,
+          "visual": "Esquema das tabelas models e model_snapshots",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar models"
+            },
+            {
+              "start_ms": 3400,
+              "end_ms": 4300,
+              "description": "Revelar model_snapshots com a chave composta"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Um modelo que sai da lista continua no histórico. Se voltar dias depois, o radar reconhece o retorno.",
+          "duration_ms": 6600,
+          "visual": "Linha do tempo: presente, ausente e de volta",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Mostrar o modelo ausente"
+            },
+            {
+              "start_ms": 3500,
+              "end_ms": 4400,
+              "description": "Mostrar o retorno"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "07_falhas",
+      "cues": [
+        {
+          "type": "speech",
+          "text": "E quando a fonte falha? A Bronze tenta de novo após três e após dez segundos.",
+          "duration_ms": 5100,
+          "visual": "Trecho de src/flow.py com retries=2 e retry_delay_seconds",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Mostrar o trecho de código"
+            },
+            {
+              "start_ms": 2750,
+              "end_ms": 3650,
+              "description": "Destacar [3, 10]"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Nos testes, um erro 503 ou um limite 429 se recuperam: dezenove chamadas para dezoito consultas.",
+          "duration_ms": 6300,
+          "visual": "Saída dos cenários controlados",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Destacar o cenário 503"
+            },
+            {
+              "start_ms": 3350,
+              "end_ms": 4250,
+              "description": "Destacar o cenário 429"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Com três falhas seguidas, a execução termina como Failed, e o arquivo anterior fica intacto.",
+          "duration_ms": 6000,
+          "visual": "Cenário de três 503 e verificação do arquivo",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Destacar Failed"
+            },
+            {
+              "start_ms": 3200,
+              "end_ms": 4100,
+              "description": "Destacar 'arquivo anterior preservado'"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Erros que não são temporários, como 400 ou uma lista vazia, falham na hora, sem repetir à toa.",
+          "duration_ms": 6200,
+          "visual": "Cenários 400 e lista vazia",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Destacar o cenário 400"
+            },
+            {
+              "start_ms": 3300,
+              "end_ms": 4200,
+              "description": "Destacar a lista vazia"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "A suíte passou de onze para vinte e quatro testes, aprovados em cerca de dezessete segundos, sem rede.",
+          "duration_ms": 6700,
+          "visual": "Captura real: 24 passed in 16.78s",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Mostrar 11 → 24"
+            },
+            {
+              "start_ms": 3550,
+              "end_ms": 4450,
+              "description": "Destacar '24 passed'"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Ela cobre a seleção por categoria, a comparação entre datas, o boletim em HTML e texto e o MCP.",
+          "duration_ms": 6200,
+          "visual": "Chips com os temas dos testes",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar seleção e datas"
+            },
+            {
+              "start_ms": 3300,
+              "end_ms": 4200,
+              "description": "Revelar boletim e MCP"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "08_descoberta",
+      "cues": [
+        {
+          "type": "speech",
+          "text": "Agora, o que a coleta ampliada revelou em vinte e dois de dezembro.",
+          "duration_ms": 4400,
+          "visual": "Título 'A descoberta'",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar o título"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Em imagens, o Qwen Image 2.1, da organização Qwen, ficou em décimo primeiro por downloads.",
+          "duration_ms": 5900,
+          "visual": "Ranking real de imagens por downloads, top 11, da Gold",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Mostrar o ranking"
+            },
+            {
+              "start_ms": 2166,
+              "end_ms": 3066,
+              "description": "Mostrar a linha de corte do top 10"
+            },
+            {
+              "start_ms": 4132,
+              "end_ms": 5032,
+              "description": "Destacar Qwen/Qwen-Image-2.1 em 11º"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Na lista de tendências do Hub, ele ficou em primeiro lugar.",
+          "duration_ms": 3900,
+          "visual": "Ranking real de tendências de imagens",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Mostrar tendências"
+            },
+            {
+              "start_ms": 2150,
+              "end_ms": 3050,
+              "description": "Destacar o 1º lugar"
+            }
+          ]
+        },
+        {
+          "type": "hold",
+          "duration_ms": 700,
+          "reason": "Primeiro lugar legível"
+        },
+        {
+          "type": "speech",
+          "text": "Se a equipe olhasse apenas os dez mais baixados, esse repositório passaria despercebido.",
+          "duration_ms": 5800,
+          "visual": "Filtro antigo deixando o candidato de fora",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Mostrar o filtro antigo"
+            },
+            {
+              "start_ms": 3100,
+              "end_ms": 4000,
+              "description": "Marcar 'fora da seleção'"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "A amostra também identificou cinquenta e três repositórios criados naquele mesmo dia.",
+          "duration_ms": 5600,
+          "visual": "Barras reais de lançamentos por categoria",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar o total 53"
+            },
+            {
+              "start_ms": 3000,
+              "end_ms": 3900,
+              "description": "Revelar as barras por categoria"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Já o crescimento exige o mesmo modelo em dois dias seguidos.",
+          "duration_ms": 3900,
+          "visual": "Dois dias do mesmo modelo",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar dia 1 e dia 2"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Como a coleta real tem um dia, essa conta foi validada com dados controlados.",
+          "duration_ms": 5100,
+          "visual": "Cartão do teste: 10 → 30 downloads, +20 e 200%",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar o exemplo controlado"
+            },
+            {
+              "start_ms": 2750,
+              "end_ms": 3650,
+              "description": "Destacar +20 e 200%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "09_agentes",
+      "cues": [
+        {
+          "type": "speech",
+          "text": "Pedi ao Claude Code e ao GPT no Codex os cinco modelos mais baixados de cada categoria.",
+          "duration_ms": 5700,
+          "visual": "Pergunta resumida e os dois clientes",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar a pergunta"
+            },
+            {
+              "start_ms": 3050,
+              "end_ms": 3950,
+              "description": "Revelar os dois clientes"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Os dois consultaram a mesma base pelo MCP, com acesso apenas à ferramenta de destaques.",
+          "duration_ms": 5700,
+          "visual": "Capturas reais: evento MCP no Claude Code e no Codex",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Destacar a chamada no Claude Code"
+            },
+            {
+              "start_ms": 3050,
+              "end_ms": 3950,
+              "description": "Destacar a conclusão no Codex"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "A resposta traz um diferencial, os downloads, as curtidas, o tamanho e o link de cada modelo.",
+          "duration_ms": 6100,
+          "visual": "Captura real: tabela de texto da resposta do Claude Code",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Destacar Diferencial"
+            },
+            {
+              "start_ms": 2233,
+              "end_ms": 3133,
+              "description": "Destacar Downloads, Curtidas e Tamanho"
+            },
+            {
+              "start_ms": 4266,
+              "end_ms": 5166,
+              "description": "Destacar o link"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Em documentos, por exemplo, o segundo modelo se destaca pela leitura de faturas.",
+          "duration_ms": 5200,
+          "visual": "Tabela de documentos da resposta arquivada",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Mostrar a tabela de documentos"
+            },
+            {
+              "start_ms": 2800,
+              "end_ms": 3700,
+              "description": "Destacar layoutlm-invoices"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Em cada cliente, as trinta linhas coincidiram com os dados da Gold.",
+          "duration_ms": 4400,
+          "visual": "Captura real: conferência 30 de 30",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Mostrar a conferência"
+            },
+            {
+              "start_ms": 2400,
+              "end_ms": 3300,
+              "description": "Destacar 30 de 30"
+            }
+          ]
+        },
+        {
+          "type": "hold",
+          "duration_ms": 700,
+          "reason": "Conferência legível"
+        },
+        {
+          "type": "speech",
+          "text": "O tamanho exige atenção: onze totais SafeTensors, dezoito arquivos individuais e um caso sem medida.",
+          "duration_ms": 6500,
+          "visual": "Três contadores: 11 ST, 18 ARQ, 1 n/d",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar 11 ST"
+            },
+            {
+              "start_ms": 2366,
+              "end_ms": 3266,
+              "description": "Revelar 18 ARQ"
+            },
+            {
+              "start_ms": 4532,
+              "end_ms": 5432,
+              "description": "Revelar 1 n/d"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Um arquivo pode ser só um componente. Por isso, tamanho não é a memória de vídeo necessária.",
+          "duration_ms": 6000,
+          "visual": "Exemplo: 16,33 GiB do Comfy-Org/Qwen-Image-2.1 é o codificador de texto",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Mostrar o exemplo"
+            },
+            {
+              "start_ms": 3200,
+              "end_ms": 4100,
+              "description": "Revelar 'tamanho ≠ VRAM'"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "10_boletim",
+      "cues": [
+        {
+          "type": "speech",
+          "text": "O agente também personaliza o boletim: categorias, indicadores e quantidade de destaques.",
+          "duration_ms": 5800,
+          "visual": "Ferramenta alterar_regras de src/mcp_server.py",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Mostrar a ferramenta"
+            },
+            {
+              "start_ms": 3100,
+              "end_ms": 4000,
+              "description": "Destacar categorias, indicadores e limite"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "No ensaio, o boletim trouxe os cinco de imagem mais baixados, por SMTP com TLS, a uma caixa de teste.",
+          "duration_ms": 6600,
+          "visual": "Captura real: caixa do Mailpit",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Mostrar a caixa do Mailpit"
+            },
+            {
+              "start_ms": 3500,
+              "end_ms": 4400,
+              "description": "Destacar o assunto da semana 52"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "O primeiro tem mais de dez milhões de downloads. Já o quarto, o Stable Diffusion XL, lidera em curtidas.",
+          "duration_ms": 6800,
+          "visual": "Captura real do e-mail em 640 pixels",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Destacar 10.565.067 downloads"
+            },
+            {
+              "start_ms": 3600,
+              "end_ms": 4500,
+              "description": "Destacar 8.487 curtidas"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Cada nome leva à ficha no Hugging Face, e a mensagem se ajusta à tela do celular.",
+          "duration_ms": 5300,
+          "visual": "Captura real: link e versão em 375 pixels",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Destacar o link"
+            },
+            {
+              "start_ms": 2850,
+              "end_ms": 3750,
+              "description": "Mostrar a versão de celular"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Pedi o envio duas vezes na mesma semana, e a caixa continuou com uma única mensagem.",
+          "duration_ms": 5500,
+          "visual": "Captura real: caixa com 1 mensagem e resposta da reserva semanal",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Destacar a contagem 1"
+            },
+            {
+              "start_ms": 2950,
+              "end_ms": 3850,
+              "description": "Revelar 'Boletim já enviado nesta semana.'"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "11_decisoes",
+      "cues": [
+        {
+          "type": "speech",
+          "text": "Algumas decisões técnicas sustentam o projeto.",
+          "duration_ms": 3000,
+          "visual": "Título 'Decisões técnicas'",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar o título"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "O Prefect organiza a coleta diária e a rotina semanal, com a mesma versão nos dois serviços.",
+          "duration_ms": 6000,
+          "visual": "Cartão 1",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar cartão 1"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Silver e Gold ficam em arquivos SQLite separados, com UPSERT e um único escritor.",
+          "duration_ms": 5300,
+          "visual": "Cartão 2",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar cartão 2"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "A data de referência é fixada em UTC, e os arquivos são substituídos de forma atômica.",
+          "duration_ms": 5600,
+          "visual": "Cartão 3",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar cartão 3"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "O boletim usa regras determinísticas e funciona sem uma API de inteligência artificial.",
+          "duration_ms": 5700,
+          "visual": "Cartão 4",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar cartão 4"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "E os agentes recebem os dados somente pelas ferramentas do MCP.",
+          "duration_ms": 4100,
+          "visual": "Cartão 5",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar cartão 5"
+            },
+            {
+              "start_ms": 2250,
+              "end_ms": 3150,
+              "description": "Agrupar os cartões"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "99_final",
+      "cues": [
+        {
+          "type": "speech",
+          "text": "Para quem escolhe modelos, um candidato descoberto, com a evidência para conferir.",
+          "duration_ms": 5400,
+          "visual": "Benefício por perfil 1",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar perfil 1"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Para quem opera, agenda, novas tentativas e estado visível em um só lugar.",
+          "duration_ms": 4900,
+          "visual": "Benefício por perfil 2",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar perfil 2"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "Para quem avalia, um comando, vinte e quatro testes e cada número rastreável.",
+          "duration_ms": 5100,
+          "visual": "Benefício por perfil 3",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar perfil 3"
+            }
+          ]
+        },
+        {
+          "type": "speech",
+          "text": "O próximo passo é acumular dias para medir o crescimento real. Obrigado.",
+          "duration_ms": 4700,
+          "visual": "Próximo passo e autoria",
+          "actions": [
+            {
+              "start_ms": 200,
+              "end_ms": 1100,
+              "description": "Revelar o próximo passo"
+            },
+            {
+              "start_ms": 2550,
+              "end_ms": 3450,
+              "description": "Revelar autoria"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

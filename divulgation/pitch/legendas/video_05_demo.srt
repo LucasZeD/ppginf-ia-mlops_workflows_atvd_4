@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:00,300
+[hold 0:00.300s]
+
+2
+00:00:00,300 --> 00:00:05,300
+Agora, uma execução real. Em Run, Quick run, o Prefect
+cria uma nova rodada.
+
+3
+00:00:05,300 --> 00:00:10,700
+A rodada passa de agendada para em execução, e as três
+tarefas aparecem no gráfico.
+
+4
+00:00:10,700 --> 00:00:15,600
+Em cerca de três segundos, Bronze, Silver e Gold
+terminam como concluídas.
+
+5
+00:00:15,600 --> 00:00:22,200
+Nos registros, cada categoria aparece três vezes:
+downloads, tendência e criação, com dez itens cada.
+
+6
+00:00:22,200 --> 00:00:27,400
+A Bronze só publica o JSON do dia depois que as dezoito
+consultas terminam bem.
+
+7
+00:00:27,400 --> 00:00:27,700
+[hold 0:00.300s]

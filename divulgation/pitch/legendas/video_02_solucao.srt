@@ -1,0 +1,46 @@
+1
+00:00:00,000 --> 00:00:00,300
+[hold 0:00.300s]
+
+2
+00:00:00,300 --> 00:00:05,200
+A solução é um pipeline de dados orquestrado pelo
+Prefect, em três camadas.
+
+3
+00:00:05,200 --> 00:00:11,000
+A Bronze faz dezoito consultas: seis categorias do
+Hugging Face, cada uma em três listas.
+
+4
+00:00:11,000 --> 00:00:17,500
+Os mais baixados, as tendências do Hub e os repositórios
+criados mais recentemente, até dez em cada.
+
+5
+00:00:17,500 --> 00:00:21,000
+A resposta original fica guardada em um JSON por dia.
+
+6
+00:00:21,000 --> 00:00:26,800
+A Silver valida, remove duplicatas e grava o histórico
+diário em um banco SQLite próprio.
+
+7
+00:00:26,800 --> 00:00:32,000
+A Gold calcula os indicadores em um segundo arquivo
+SQLite, separado da Silver.
+
+8
+00:00:32,000 --> 00:00:38,200
+Dela saem o relatório diário, as consultas dos agentes
+pelo MCP e o boletim semanal por e-mail.
+
+9
+00:00:38,200 --> 00:00:44,200
+Só metadados públicos trafegam: nenhum peso de modelo é
+baixado, e a coleta não exige token.
+
+10
+00:00:44,200 --> 00:00:44,500
+[hold 0:00.300s]

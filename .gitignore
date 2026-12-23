@@ -2,8 +2,28 @@
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+
+# Ignorar contextos, rascunhos e configurações de agentes e editores.
 .work/
 /*-context/
+.codex/
+.claude/
+.cursor/
+.vscode/
+.idea/
+CLAUDE.local.md
+AGENTS.local.md
+
+# Ignorar arquivos do sistema operacional e temporários.
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+*.swp
+*~
 
 # Ignorar dados e bancos gerados pelo pipeline.
 dados/
@@ -12,14 +32,17 @@ dados/
 
 # Excluir ambientes virtuais, caches e resultados de testes.
 .venv/
+venv/
 __pycache__/
 *.pyc
 *.pyo
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .coverage
 htmlcov/
 
-# Ignorar arquivos de compilação e preservar o PDF final na raiz.
+# Ignorar arquivos de compilação do LaTeX. O PDF final fica em docs/.
 *.aux
 *.log
 *.out
@@ -31,8 +54,14 @@ htmlcov/
 *.toc
 /latex/*.pdf
 
-# Manter os cortes de edição locais e preservar o vídeo de entrega.
+# Versionar só o material do pitch final, e o vídeo e as legendas em docs/.
+/divulgation/v1/
 /divulgation/v2/
 /divulgation/v3/
-/divulgation/v1/
 /divulgation/v4/
+/divulgation/pitch/videos/
+/divulgation/pitch/narrado/piper/
+/divulgation/pitch/narrado/teste_voxcpm2/
+/divulgation/**/*.mp4
+/divulgation/**/*.wav
+/divulgation/**/*.mp3

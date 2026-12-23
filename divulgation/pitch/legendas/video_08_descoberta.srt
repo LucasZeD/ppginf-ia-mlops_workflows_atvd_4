@@ -1,0 +1,46 @@
+1
+00:00:00,000 --> 00:00:00,300
+[hold 0:00.300s]
+
+2
+00:00:00,300 --> 00:00:04,700
+Agora, o que a coleta ampliada revelou em vinte e dois
+de dezembro.
+
+3
+00:00:04,700 --> 00:00:10,600
+Em imagens, o Qwen Image 2.1, da organização Qwen, ficou
+em décimo primeiro por downloads.
+
+4
+00:00:10,600 --> 00:00:14,500
+Na lista de tendências do Hub, ele ficou em primeiro
+lugar.
+
+5
+00:00:14,500 --> 00:00:15,200
+[hold 0:00.700s]
+
+6
+00:00:15,200 --> 00:00:21,000
+Se a equipe olhasse apenas os dez mais baixados, esse
+repositório passaria despercebido.
+
+7
+00:00:21,000 --> 00:00:26,600
+A amostra também identificou cinquenta e três
+repositórios criados naquele mesmo dia.
+
+8
+00:00:26,600 --> 00:00:30,500
+Já o crescimento exige o mesmo modelo em dois dias
+seguidos.
+
+9
+00:00:30,500 --> 00:00:35,600
+Como a coleta real tem um dia, essa conta foi validada
+com dados controlados.
+
+10
+00:00:35,600 --> 00:00:35,900
+[hold 0:00.300s]

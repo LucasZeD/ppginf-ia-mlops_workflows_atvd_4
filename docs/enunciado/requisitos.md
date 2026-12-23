@@ -31,4 +31,4 @@ Lucas Zegrine Duarte | lucas.zegrine@gmail.com | PUC Minas
 | Apresentação | 10 | Conferir duração, acesso, clareza do problema, demonstração funcional e justificativas da arquitetura. |
 | Documentação | 10 | Reproduzir os comandos do README e localizar o diagrama, as decisões e as limitações. |
 
-Os três critérios são obrigatórios. A ausência de vídeo ou documentação zera o respectivo critério. Fonte original nas seções 3, 5, 6 e 7 do [enunciado](enunciado/TRABALHO_FINAL_ORQUESTRACAO.pdf).
+Os três critérios são obrigatórios. A ausência de vídeo ou documentação zera o respectivo critério. Fonte original nas seções 3, 5, 6 e 7 do [enunciado](TRABALHO_FINAL_ORQUESTRACAO.pdf).

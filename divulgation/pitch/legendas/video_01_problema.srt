@@ -1,0 +1,37 @@
+1
+00:00:00,000 --> 00:00:00,300
+[hold 0:00.300s]
+
+2
+00:00:00,300 --> 00:00:04,800
+Pense em uma equipe que escolhe modelos para transcrever
+entrevistas.
+
+3
+00:00:04,800 --> 00:00:09,300
+Hoje ela anota dez opções. Amanhã, um nome diferente
+aparece no topo.
+
+4
+00:00:09,300 --> 00:00:13,700
+Sem guardar as consultas anteriores, não dá para saber o
+que mudou.
+
+5
+00:00:13,700 --> 00:00:18,600
+E quem olha só os dez mais baixados deixa passar o que
+está subindo agora.
+
+6
+00:00:18,600 --> 00:00:24,800
+O ModelRadar separa as evidências: primeira observação,
+criação do repositório e nova revisão.
+
+7
+00:00:24,800 --> 00:00:29,900
+Assim, a equipe decide o que investigar com base em
+fatos, não em impressões.
+
+8
+00:00:29,900 --> 00:00:30,200
+[hold 0:00.300s]

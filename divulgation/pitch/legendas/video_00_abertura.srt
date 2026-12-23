@@ -1,0 +1,22 @@
+1
+00:00:00,000 --> 00:00:00,300
+[hold 0:00.300s]
+
+2
+00:00:00,300 --> 00:00:06,300
+Um modelo de IA apareceu hoje entre os mais baixados.
+Ele é novo, ou só ficou popular agora?
+
+3
+00:00:06,300 --> 00:00:12,500
+O ModelRadar responde com histórico: observa o catálogo
+público do Hugging Face todos os dias.
+
+4
+00:00:12,500 --> 00:00:17,400
+É o trabalho final da disciplina de Orquestração de
+Workflow, na PUC Minas.
+
+5
+00:00:17,400 --> 00:00:17,700
+[hold 0:00.300s]

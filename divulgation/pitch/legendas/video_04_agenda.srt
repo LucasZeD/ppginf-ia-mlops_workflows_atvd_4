@@ -1,0 +1,36 @@
+1
+00:00:00,000 --> 00:00:00,300
+[hold 0:00.300s]
+
+2
+00:00:00,300 --> 00:00:06,200
+No Prefect, em tema claro, dois fluxos estão prontos: a
+coleta diária e o boletim semanal.
+
+3
+00:00:06,200 --> 00:00:10,900
+A coleta roda às oito da manhã, todos os dias, no
+horário de São Paulo.
+
+4
+00:00:10,900 --> 00:00:14,100
+O boletim sai às segundas-feiras, às nove horas.
+
+5
+00:00:14,100 --> 00:00:19,300
+O limite de concorrência é um: se dois pedidos chegam
+juntos, o segundo espera.
+
+6
+00:00:19,300 --> 00:00:24,700
+Assim, nunca há duas gravações disputando o mesmo banco
+ou o mesmo arquivo do dia.
+
+7
+00:00:24,700 --> 00:00:30,100
+Horários e porta mudam com uma linha no arquivo de
+ambiente, sem alterar o código.
+
+8
+00:00:30,100 --> 00:00:30,400
+[hold 0:00.300s]
